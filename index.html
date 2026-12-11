@@ -1,34 +1,156 @@
 <!doctype html>
-<html lang="en-US">
+<html lang="zh-CN" data-page="home">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>jbge</title>
-    <style>
-        :root { color-scheme: dark; }
-        body { margin:0; background:#111318; color:#e8e8ea;
-               font-family: system-ui, "Segoe UI", sans-serif; }
-        main { max-width:720px; margin:0 auto; padding:96px 24px; }
-        h1 { font-size:42px; margin:0 0 8px; letter-spacing:1px; }
-        .tag { color:#9aa0a6; font-size:15px; margin-bottom:40px; }
-        .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-        a.card { display:block; padding:18px 20px; border:1px solid #2a2f3a;
-                 border-radius:12px; color:#e8e8ea; text-decoration:none; }
-        a.card:hover { border-color:#4f8cff; }
-        a.card small { display:block; color:#9aa0a6; margin-top:6px; }
-        footer { margin-top:56px; color:#5f6673; font-size:13px; }
-    </style>
+    <title data-i18n="title.home">JBGE · Java Block Game Engine</title>
+    <meta name="description" content="JBGE 是一个 Java 方块游戏引擎：模组优先，四层拆分，LWJGL 打底。">
+    <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="assets/site.css">
+    <script src="assets/i18n.js"></script>
 </head>
 <body>
-<main>
-    <h1>JBGE</h1>
-    <p class="tag">JAVA Block Game Engine</p>
-    <div class="grid">
-        <a class="card" href="https://github.com/juicefries/jbge">GitHub<small>Source code, Issues, Releases</small></a>
-        <a class="card" href="https://github.com/juicefries/jbge">Document<small>In development...</small></a>
-        <a class="card" href="mini_game/zjxn.html">mini game<small>Little bird among the bamboo</small></a>
+
+<header class="site-header">
+    <div class="container">
+        <a class="brand" href="./">
+            <img src="icon.png" alt="JBGE">
+            <span>JBGE<small>Java Block Game Engine</small></span>
+        </a>
+        <nav class="site-nav">
+            <a class="active" href="./" data-i18n="nav.home">首页</a>
+            <a href="docs.html" data-i18n="nav.docs">文档</a>
+            <a href="licenses.html" data-i18n="nav.licenses">许可证</a>
+            <a class="ext hide-sm" href="https://github.com/juicefries/jbge" target="_blank" rel="noopener" data-i18n="nav.github">GitHub</a>
+            <a class="hide-sm" href="mini_game/zjxn.html" data-i18n="nav.mini">小游戏</a>
+        </nav>
+        <div class="lang-toggle">
+            <button type="button" data-set-lang="zh">中文</button>
+            <button type="button" data-set-lang="en">EN</button>
+        </div>
     </div>
-    <footer>© 2026 juicefries · MIT License</footer>
+</header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-grid">
+            <div>
+                <div class="kicker" data-i18n-html="hero.kicker"><b>0.0.1</b> · 还在磨</div>
+                <h1>JBGE</h1>
+                <p class="tagline" data-i18n="hero.tagline">半个游戏，半个引擎。</p>
+                <p class="lead" data-i18n="hero.lead">
+                    JBGE 是个 Java 方块游戏引擎，现在还很早期。模组是它的核心，core / server / client / dci
+                    四层拆开写，LWJGL 打底。目标很简单——先做出一个能玩的 demo。
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="docs.html" data-i18n="hero.docs">读文档</a>
+                    <a class="btn" href="https://github.com/juicefries/jbge" target="_blank" rel="noopener" data-i18n="hero.github">看源码</a>
+                    <a class="btn btn-ghost" href="mini_game/zjxn.html" data-i18n="hero.mini">小游戏</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="window-card">
+                    <div class="window-bar"><i></i><i></i><i></i><span>jbge-dci · main.log</span></div>
+                    <div class="window-body">
+                        <div><span class="ln">[23:38:36.443]</span> <span class="tag">[main/INFO]</span> <span class="muted">DesktopModLoader</span> - Loaded <span class="ok">4</span> mod(s):</div>
+                        <div>&nbsp;&nbsp; - <span class="str">java-block-game-engine</span>@0.0.1</div>
+                        <div>&nbsp;&nbsp; - <span class="str">jbge-client</span>@0.0.1</div>
+                        <div>&nbsp;&nbsp; - <span class="str">jbge-standard-material-library</span>@0.0.1</div>
+                        <div>&nbsp;&nbsp; - <span class="str">jbge-survival-and-adventure</span>@0.0.1</div>
+                        <div><span class="ln">[23:38:36.454]</span> <span class="tag">[main/INFO]</span> <span class="muted">DesktopClientBootstrap</span> - Mod loading finished, <span class="ok">4</span> mod(s) initialized.</div>
+                        <div><span class="ln">[23:38:39.692]</span> <span class="tag">[main/INFO]</span> <span class="muted">DesktopClientEntrance</span> - Run finished, program exited.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <h2 data-i18n="feat.title">现在有什么</h2>
+                <p data-i18n="feat.desc">游戏是游戏，引擎是引擎。内容用模组描述，引擎只管加载、排序、跑起来。</p>
+            </div>
+            <div class="cards">
+                <div class="card">
+                    <h3><span class="ico">▣</span><span data-i18n="feat.mods.title">模组优先</span></h3>
+                    <p data-i18n="feat.mods.body">引擎自己也是模组。跑起来先扫一遍、排个序、缺依赖就报错，就这么一条链路。</p>
+                </div>
+                <div class="card">
+                    <h3><span class="ico">◫</span><span data-i18n="feat.layers.title">四层拆开</span></h3>
+                    <p data-i18n-html="feat.layers.body"><code>core</code> / <code>server</code> / <code>client</code> / <code>dci</code> 各自独立，想用哪层拿哪层。</p>
+                </div>
+                <div class="card">
+                    <h3><span class="ico">◨</span><span data-i18n="feat.gl.title">LWJGL 打底</span></h3>
+                    <p data-i18n="feat.gl.body">OpenGL 3.3，Windows、Linux、macOS 都能跑。</p>
+                </div>
+                <div class="card">
+                    <h3><span class="ico">⊙</span><span data-i18n="feat.mit.title">MIT</span></h3>
+                    <p data-i18n="feat.mit.body">代码、文档、许可证都摆在明面上，随便用。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <h2 data-i18n="modules.title">四个模块</h2>
+                <p data-i18n="modules.desc">边界清楚，挑着用。</p>
+            </div>
+            <div class="modules">
+                <div class="module">
+                    <span class="path">jbge-core</span>
+                    <p data-i18n="mod.core">核心 API 和模组 API：ModLoader、ModInitializer、资源管理。</p>
+                </div>
+                <div class="module">
+                    <span class="path">jbge-server</span>
+                    <p data-i18n="mod.server">服务端逻辑，世界和游戏规则跑在这儿。</p>
+                </div>
+                <div class="module">
+                    <span class="path">jbge-client</span>
+                    <p data-i18n="mod.client">客户端标准逻辑，和具体窗口实现解耦。</p>
+                </div>
+                <div class="module">
+                    <span class="path">jbge-dci</span>
+                    <p data-i18n="mod.dci">桌面客户端实现：LWJGL 窗口、运行时引导、模组加载入口。</p>
+                </div>
+            </div>
+            <p style="margin-top:18px;color:var(--dim);font-size:13px;font-family:var(--mono)">
+                Java 25 · Gradle · LWJGL 3.4 · Log4j · Gson
+            </p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="cta">
+                <div>
+                    <h2 data-i18n="cta.title">想写个模组试试？</h2>
+                    <p data-i18n-html="cta.body">入口类、<code>mod.json</code>、依赖声明，文档里都有例子。</p>
+                </div>
+                <a class="btn btn-primary" href="docs.html" data-i18n="cta.btn">翻文档</a>
+            </div>
+        </div>
+    </section>
 </main>
+
+<footer class="site-footer">
+    <div class="container">
+        <span>© 2026 juicefries</span>
+        <span class="sep">·</span>
+        <a href="LICENSE" data-i18n="footer.mit">MIT License</a>
+        <span class="sep">·</span>
+        <a href="NOTICE" data-i18n="footer.notice">第三方声明</a>
+        <div class="right">
+            <a href="docs.html" data-i18n="footer.docs">文档</a>
+            <a href="licenses.html" data-i18n="footer.licenses">许可证</a>
+            <a href="https://github.com/juicefries/jbge" target="_blank" rel="noopener">GitHub</a>
+        </div>
+    </div>
+    <div class="container">
+        <span class="ai-note" data-i18n="footer.ai">本站界面文字由 AI 生成</span>
+    </div>
+</footer>
 </body>
 </html>

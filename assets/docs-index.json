@@ -1,0 +1,30 @@
+{
+  "langs": [
+    {
+      "id": "zh_CN",
+      "label": "中文",
+      "groups": [
+        {
+          "title": "API / 模组 / 0.0.1",
+          "items": [
+            { "title": "模组简介", "path": "api/mod/0.0.1/ModuleIntroduction.md" },
+            { "title": "模组依赖", "path": "api/mod/0.0.1/ModuleDependency.md" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "en_US",
+      "label": "English",
+      "groups": [
+        {
+          "title": "API / Mod / 0.0.1",
+          "items": [
+            { "title": "Module Introduction", "path": "api/mod/0.0.1/ModuleIntroduction.md" },
+            { "title": "Module Dependency", "path": "api/mod/0.0.1/ModuleDependency.md" }
+          ]
+        }
+      ]
+    }
+  ]
+}

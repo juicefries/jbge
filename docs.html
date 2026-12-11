@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN" data-page="docs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="title.docs">文档 · JBGE</title>
+    <meta name="description" content="JBGE 官方文档：模组 API、依赖说明与开发指南。">
+    <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="assets/site.css">
+    <script src="assets/i18n.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container">
+        <a class="brand" href="./">
+            <img src="icon.png" alt="JBGE">
+            <span>JBGE<small>Java Block Game Engine</small></span>
+        </a>
+        <nav class="site-nav">
+            <a href="./" data-i18n="nav.home">首页</a>
+            <a class="active" href="docs.html" data-i18n="nav.docs">文档</a>
+            <a href="licenses.html" data-i18n="nav.licenses">许可证</a>
+            <a class="ext hide-sm" href="https://github.com/juicefries/jbge" target="_blank" rel="noopener" data-i18n="nav.github">GitHub</a>
+            <a class="hide-sm" href="mini_game/zjxn.html" data-i18n="nav.mini">小游戏</a>
+        </nav>
+        <div class="lang-toggle">
+            <button type="button" data-set-lang="zh">中文</button>
+            <button type="button" data-set-lang="en">EN</button>
+        </div>
+        <button class="menu-btn" id="menu-btn" type="button" aria-label="打开文档目录">☰</button>
+    </div>
+</header>
+
+<div class="docs-wrap">
+    <aside class="docs-sidebar" id="doc-sidebar">
+        <div class="lang-switch" id="lang-switch"></div>
+        <nav id="doc-tree" class="doc-tree"></nav>
+        <p class="ai-note" data-i18n="footer.ai">本站界面文字由 AI 生成</p>
+    </aside>
+    <div class="docs-main">
+        <div class="doc-body">
+            <div class="doc-meta" id="doc-meta"></div>
+            <article class="doc-article" id="doc-article" aria-live="polite">
+                <div class="doc-loading" data-i18n="docs.loading">加载中…</div>
+            </article>
+            <nav class="doc-pager" id="doc-pager"></nav>
+        </div>
+        <nav class="doc-toc" id="doc-toc" aria-label="本页目录"></nav>
+    </div>
+</div>
+
+<script src="assets/docs.js"></script>
+</body>
+</html>

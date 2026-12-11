@@ -1,0 +1,63 @@
+Java Block Game Engine (JBGE) - jbge
+Copyright (c) 2026 juicefries
+
+This product includes software from the following projects:
+
+  fct-util 1.0.8
+  https://github.com/juicefries/FCT
+  License: MIT License
+  Copyright (c) 2026 juicefries
+
+  fct-lwjgl 1.0.7.1
+  https://github.com/juicefries/FCT
+  License: MIT License
+  Copyright (c) 2026 juicefries
+
+  Apache Log4j 2 (log4j-api, log4j-core, log4j-jul) 2.26.1
+  https://logging.apache.org/log4j/
+  License: Apache License 2.0
+  Copyright The Apache Software Foundation
+
+  Google Gson 2.11.0
+  https://github.com/google/gson
+  License: Apache License 2.0
+  Copyright Google Inc.
+
+  Error Prone Annotations 2.27.0
+  https://github.com/google/error-prone
+  License: Apache License 2.0
+  Copyright The Error Prone Authors
+
+  JUnit (junit-jupiter, junit-platform-launcher) 6.0.0
+  https://junit.org/
+  License: Eclipse Public License 2.0
+  Copyright (c) JUnit Team
+
+  JetBrains Java Annotations 26.0.2
+  https://github.com/JetBrains/java-annotations
+  License: Apache License 2.0
+  Copyright JetBrains s.r.o.
+
+  JOML (Java OpenGL Math Library) 1.10.9
+  https://joml-ci.github.io/JOML/
+  License: MIT License
+  Copyright (c) 2015-2026 JOML
+
+  Lightweight Java Game Library (LWJGL) 3.4.3
+  https://www.lwjgl.org/
+  License: BSD 3-Clause License
+  Copyright (c) 2012-present Lightweight Java Game Library
+
+Fonts:
+
+  JetBrains Mono
+  https://github.com/JetBrains/JetBrainsMono
+  License: SIL Open Font License 1.1
+
+  LXGW WenKai Mono (霞鹜文楷)
+  https://github.com/lxgw/LxgwWenKai
+  License: SIL Open Font License 1.1
+
+  Source Han Sans (思源黑体)
+  https://github.com/adobe-fonts/source-han-sans
+  License: SIL Open Font License 1.1

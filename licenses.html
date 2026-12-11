@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN" data-page="licenses">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title data-i18n="title.licenses">依赖和许可证 · JBGE</title>
+    <meta name="description" content="JBGE 使用的第三方组件、字体及其许可证全文。">
+    <link rel="icon" href="icon.png">
+    <link rel="stylesheet" href="assets/site.css">
+    <script src="assets/i18n.js"></script>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container">
+        <a class="brand" href="./">
+            <img src="icon.png" alt="JBGE">
+            <span>JBGE<small>Java Block Game Engine</small></span>
+        </a>
+        <nav class="site-nav">
+            <a href="./" data-i18n="nav.home">首页</a>
+            <a href="docs.html" data-i18n="nav.docs">文档</a>
+            <a class="active" href="licenses.html" data-i18n="nav.licenses">许可证</a>
+            <a class="ext hide-sm" href="https://github.com/juicefries/jbge" target="_blank" rel="noopener" data-i18n="nav.github">GitHub</a>
+            <a class="hide-sm" href="mini_game/zjxn.html" data-i18n="nav.mini">小游戏</a>
+        </nav>
+        <div class="lang-toggle">
+            <button type="button" data-set-lang="zh">中文</button>
+            <button type="button" data-set-lang="en">EN</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <div class="page-head">
+        <h1 data-i18n="lic.title">依赖和许可证</h1>
+        <p data-i18n="lic.intro">
+            JBGE 靠一堆开源项目才跑得起来。这里列了些随分发发出去的东西，点开就能看许可证全文；
+            字体单独放。项目本身是 MIT。
+        </p>
+    </div>
+
+    <div class="section-head" style="margin-top:40px">
+        <h2 data-i18n="lic.deps.title">用到的库</h2>
+        <p data-i18n="lic.deps.desc">构建、运行、测试时用到的库。</p>
+    </div>
+    <div class="license-grid" id="dep-grid"></div>
+
+    <div class="section-head" style="margin-top:56px">
+        <h2 data-i18n="lic.fonts.title">字体</h2>
+        <p data-i18n="lic.fonts.desc">界面和渲染里用的字体，都是 SIL OFL 1.1。</p>
+    </div>
+    <div class="license-grid" id="font-grid"></div>
+
+    <div class="note-box">
+        <b data-i18n="lic.note.title">项目自己的许可证</b><br>
+        <span data-i18n-html="lic.note.body">JBGE 以 MIT License 发布，全文看 <a href="LICENSE">LICENSE</a>；第三方声明看 <a href="NOTICE">NOTICE</a>。</span>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <span>© 2026 juicefries</span>
+        <span class="sep">·</span>
+        <a href="LICENSE" data-i18n="footer.mit">MIT License</a>
+        <span class="sep">·</span>
+        <a href="NOTICE" data-i18n="footer.notice">第三方声明</a>
+        <div class="right">
+            <a href="./" data-i18n="nav.home">首页</a>
+            <a href="docs.html" data-i18n="footer.docs">文档</a>
+            <a href="https://github.com/juicefries/jbge" target="_blank" rel="noopener">GitHub</a>
+        </div>
+    </div>
+    <div class="container">
+        <span class="ai-note" data-i18n="footer.ai">本站界面文字由 AI 生成</span>
+    </div>
+</footer>
+
+<script>
+(function () {
+    'use strict';
+
+    function T(key) {
+        return (window.JBGE_I18N && window.JBGE_I18N.t(key)) || key;
+    }
+
+    function esc(s) {
+        return String(s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function escAttr(s) {
+        return esc(s).replace(/"/g, '&quot;');
+    }
+
+    var DEPS = [
+        {
+            name: 'fct-util', version: '1.0.8', url: 'https://github.com/juicefries/FCT',
+            license: 'MIT License', copyright: 'Copyright (c) 2026 juicefries',
+            file: 'licenses/fct-util/LICENSE'
+        },
+        {
+            name: 'fct-lwjgl', version: '1.0.7.1', url: 'https://github.com/juicefries/FCT',
+            license: 'MIT License', copyright: 'Copyright (c) 2026 juicefries',
+            file: 'licenses/fct-lwjgl/LICENSE'
+        },
+        {
+            name: 'Apache Log4j 2', version: '2.26.1', url: 'https://logging.apache.org/log4j/',
+            license: 'Apache License 2.0', copyright: 'Copyright The Apache Software Foundation',
+            file: 'licenses/log4j-api/LICENSE.txt'
+        },
+        {
+            name: 'Google Gson', version: '2.11.0', url: 'https://github.com/google/gson',
+            license: 'Apache License 2.0', copyright: 'Copyright Google Inc.',
+            file: 'licenses/gson/LICENSE'
+        },
+        {
+            name: 'Error Prone Annotations', version: '2.27.0', url: 'https://github.com/google/error-prone',
+            license: 'Apache License 2.0', copyright: 'Copyright The Error Prone Authors',
+            file: 'licenses/error_prone_annotations/LICENSE.txt'
+        },
+        {
+            name: 'JUnit', version: '6.0.0', url: 'https://junit.org/',
+            license: 'Eclipse Public License 2.0', copyright: 'Copyright (c) JUnit Team',
+            file: 'licenses/junit/EPL-2.0.txt'
+        },
+        {
+            name: 'JetBrains Java Annotations', version: '26.0.2', url: 'https://github.com/JetBrains/java-annotations',
+            license: 'Apache License 2.0', copyright: 'Copyright JetBrains s.r.o.',
+            file: 'licenses/jetbrains-annotations/LICENSE.txt'
+        },
+        {
+            name: 'JOML', version: '1.10.9', url: 'https://joml-ci.github.io/JOML/',
+            license: 'MIT License', copyright: 'Copyright (c) 2015-2026 JOML',
+            file: 'licenses/joml/LICENSE'
+        },
+        {
+            name: 'Lightweight Java Game Library (LWJGL)', version: '3.4.3', url: 'https://www.lwjgl.org/',
+            license: 'BSD 3-Clause License', copyright: 'Copyright (c) 2012-present Lightweight Java Game Library',
+            file: 'licenses/lwjgl/LICENSE.md'
+        }
+    ];
+
+    var FONTS = [
+        {
+            name: 'JetBrains Mono', version: '', url: 'https://github.com/JetBrains/JetBrainsMono',
+            license: 'SIL OFL 1.1', copyright: 'JetBrains',
+            file: 'licenses/JetBrainsMono/OFL.txt'
+        },
+        {
+            name: 'LXGW WenKai Mono', version: '', url: 'https://github.com/lxgw/LxgwWenKai',
+            license: 'SIL OFL 1.1', copyright: 'LXGW · 霞鹜文楷',
+            file: 'licenses/LXGWWenKaiMonoGBScreen/OFL.txt'
+        },
+        {
+            name: 'Source Han Sans', version: '', url: 'https://github.com/adobe-fonts/source-han-sans',
+            license: 'SIL OFL 1.1', copyright: 'Adobe',
+            file: 'licenses/SourceHanSansSC-Regular/LICENSE.txt'
+        }
+    ];
+
+    var updaters = [];
+
+    function makeCard(dep) {
+        var div = document.createElement('div');
+        div.className = 'license-card';
+        div.innerHTML =
+            '<div class="lic-top">' +
+            '<h3>' + esc(dep.name) + '</h3>' +
+            (dep.version ? '<span class="ver">' + esc(dep.version) + '</span>' : '') +
+            '<span class="lic-tag">' + esc(dep.license) + '</span>' +
+            '</div>' +
+            '<p class="lic-meta">' + esc(dep.copyright) + ' · ' +
+            '<a href="' + escAttr(dep.url) + '" target="_blank" rel="noopener">' + esc(dep.url) + '</a></p>' +
+            '<div class="lic-actions"><button class="link-btn" type="button"></button></div>' +
+            '<pre class="license-text"></pre>';
+
+        var btn = div.querySelector('.link-btn');
+        var pre = div.querySelector('.license-text');
+        var state = 'idle';
+        var loaded = false;
+
+        function paint() {
+            if (state === 'loading') btn.textContent = T('lic.loading');
+            else if (state === 'open' && loaded) btn.textContent = T('lic.hide');
+            else if (state === 'error') btn.textContent = T('lic.retry');
+            else btn.textContent = T('lic.read');
+        }
+
+        updaters.push(paint);
+        paint();
+
+        btn.addEventListener('click', function () {
+            if (state === 'open') {
+                state = 'idle';
+                pre.classList.remove('open');
+                paint();
+                return;
+            }
+            if (loaded) {
+                state = 'open';
+                pre.classList.add('open');
+                paint();
+                return;
+            }
+            if (state === 'loading') return;
+            state = 'loading';
+            paint();
+            fetch(dep.file, { cache: 'no-cache' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.text();
+                })
+                .then(function (text) {
+                    pre.textContent = text;
+                    pre.classList.add('open');
+                    loaded = true;
+                    state = 'open';
+                    paint();
+                })
+                .catch(function (err) {
+                    pre.textContent = T('lic.fail') + ' ' + dep.file + ' (' + err.message + ')';
+                    pre.classList.add('open');
+                    state = 'error';
+                    paint();
+                });
+        });
+
+        return div;
+    }
+
+    var depGrid = document.getElementById('dep-grid');
+    DEPS.forEach(function (d) { depGrid.appendChild(makeCard(d)); });
+
+    var fontGrid = document.getElementById('font-grid');
+    FONTS.forEach(function (f) { fontGrid.appendChild(makeCard(f)); });
+
+    document.addEventListener('jbge:lang', function () {
+        updaters.forEach(function (p) { p(); });
+    });
+})();
+</script>
+</body>
+</html>
