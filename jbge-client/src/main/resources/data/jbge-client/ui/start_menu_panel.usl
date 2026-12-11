@@ -1,0 +1,28 @@
+// 声明类型为面板
+component_type = "jbge-client:panel";
+
+meta {
+    // 常规情况看不着，调试用
+    name = "jbge-client:start_menu_panel";
+
+    // 样式，不指定时将指向 blank_style
+    style = "jbge-client:style/start_menu_style";
+    // 快捷键 这里是无，与不使用变量一致
+    key = None;
+}
+
+mount {
+    layout = "jbge-client:layout/framing_layout";
+
+    // 描述一个组件
+    child_a {
+        component = "jbge-client:exit_game_button";
+        left = 0.25;
+        right = 0.75;
+        top = 0.25;
+        bottom = 0.75;
+    }
+
+    // 添加
+    child(child_a);
+}

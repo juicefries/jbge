@@ -1,0 +1,10 @@
+{
+  "name" : "DesktopModLoader",
+  "authors" : ["juicefries"],
+  "version" : "0.0.1",
+  "description" : "JBGE's default desktop resource loader.",
+  "licenses" : {
+    "license" : "MIT"
+  },
+  "entrance" : "cn.jbge.client.DesktopModLoader"
+}

@@ -1,0 +1,16 @@
+package cn.jbge;
+
+import cn.jbge.blank_world;
+
+public final world example_world extends blank_world {
+
+    meta {
+        name = "ExampleWorld"
+    }
+
+    @Override
+    public void update() {
+
+    }
+
+}

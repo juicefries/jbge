@@ -1,0 +1,37 @@
+package cn.jbge;
+
+final function Array :
+
+/**
+ * 判断 val 是否能严格匹配为 unit 的整数倍,至少一个单位
+ * @param unit 每个单位的尺寸,如 4*3=12
+ * @param val  总数
+ * @return true 表示 val 是 unit 的正整数倍,false 表示不能整除或 val <= 0
+ */
+public bool match(int unit, int val) {
+    return val > 0 && val % unit == 0;
+}
+
+public float testVoid(function[int p0,int p1](int) func) {
+    if (func == null) {
+        return;
+    }
+    int i = func(0,0);
+    return i * 0.33f;
+}
+
+private void testVoid1() {
+
+    float e = testVoid((p0,_] -> {
+        if (p0 == 1) {
+            return 2;
+        } elif (p0 == 2) {
+            return 3;
+        } else {
+            return p0;
+        }
+    });
+    double o = e * 9.0;
+}
+
+

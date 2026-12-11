@@ -1,0 +1,46 @@
+package cn.jbge;
+
+/**
+ * <h2>Marks a read-only contract on a type, a method or a field.</h2>
+ * <p>
+ * This is a documentation-only annotation: it has no runtime behavior and the compiler never checks it.
+ * <br> Its only purpose is to state, where people and tools can see it, whether the caller may modify the value.
+ * <br> On a <b>type</b>: every instance is immutable after construction. The class exposes no setter, adder,
+ * remover, clearer or any other method that changes internal state, and every subclass must keep the same promise.
+ * <br> On a <b>method</b>: the returned value is a read-only copy. The implementation must return a truly
+ * unmodifiable object, and any attempt to modify it must throw {@link UnsupportedOperationException}.
+ * <br> On a <b>field</b>: the referenced object must not be modified by anyone outside the declaring class.
+ * <br> When the annotation is absent: no read-only promise is made. The value is an independent copy that the
+ * caller may modify freely whenever the type itself supports modification, and such changes never flow back to
+ * the original object.
+ * <br> A read-only copy must be both a copy and read-only. A live view over internal state does not qualify.
+ * <br> The reaction to a write attempt is configured by {@link #throwOnWrite()}; by default the attempt fails fast.
+ * </p>
+ * @since 0.0.1
+ * @see UnsupportedOperationException
+ * @author juicefries
+ * @version 1.0
+ */
+public annotation ReadOnly {
+
+    /**
+     * The library version that introduced the annotated element, for example {@code "0.0.1"}, or an empty
+     * string when the version is not recorded.
+     *
+     * @return the introduction version, or {@code ""} when unknown
+     */
+    string since() default "";
+
+    /**
+     * <h4>Controls what happens when a caller tries to modify the annotated read-only value.</h4>
+     * <p>
+     * {@code true}: the write attempt fails fast with {@link UnsupportedOperationException}.
+     * <br> {@code false}: the write attempt is silently ignored and leaves the value unchanged.
+     * <br> Defaults to {@code true}. The element applies to annotated methods and fields; on a type it has no
+     * meaning, because such a type exposes no mutator at all.
+     * </p>
+     *
+     * @return {@code true} if a write attempt must throw, {@code false} if it must be ignored
+     */
+    bool throwOnWrite() default true;
+}

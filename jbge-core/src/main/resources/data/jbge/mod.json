@@ -1,0 +1,23 @@
+{
+  "schemaVersion" : 1,
+  "id" : "java-block-game-engine",
+  "writtenName" : "JavaBlockGameEngine",
+  "abbreviation" : ["jbge","JBGE"],
+  "version" : "0.0.1",
+  "description": ["That's right, in actual operation JBGE also counts as a file, at least I personally find that very interesting."],
+  "authors" : ["juicefries"],
+  "contact": {
+    "homepage" : "https://jbge.cn/",
+    "sources" : "https://github.com/juicefries/jbge"
+  },
+  "licenses" : {
+    "license" : "MIT"
+  },
+  "entrypoints" : {
+    "main" : "cn.jbge.JavaBlockGameEngine"
+  },
+  "depends" : {
+    "jbge" : "~0.0.1",
+    "java": ">=25"
+  }
+}

@@ -1,0 +1,72 @@
+package cn.jbge;
+
+import cn.jbge.Meta;
+import cn.jbge.NonInvocable;
+
+/*
+空白世界
+所有世界默认都会继承它
+他是用来描述世界长什么样子的
+地位相当于java的Object
+*/
+
+public world blank_world {
+
+    meta {
+        // meta块中的变量无法被外部直接访问 只能通过meta方法访问
+        // 声明的所有变量都不可变 定死的
+        // 用于声明世界类型的全局静态数据
+        // 子类可以通过meta块更变或添加
+
+        // 世界类型的正经名字
+        string name = "BlankWorld";
+
+        long chunk_section_size = 8;
+        long chunk_bottom_starting_height_point = 0;
+        bool exceed_storage = false;
+        bool exceed_limit = true;
+    }
+
+    public blank_world() {
+        // 构造方法
+    }
+
+    // 只能被java层调用,世界脚本不能直接调用
+    @NonInvocable
+    public native void update();
+
+    @NonInvocable
+    public native chunk generateChunk(WorldContext cxt) {
+        // 这里暂时忽略 上下文
+        // 创建区块
+        chunk news = new chunk();
+        // 拿方块
+        block block = get("block.jbge.air");
+        // 创建方块状态 区块内存的都是short+BlockState有调试板
+        BlockState bs = new BlockState(block);
+        // 随便填数据，泛型的
+        bs.data("数据",0);
+        // 允许直接传方块，但没法自己定义数据
+        news.fill(bs);
+        // 最底部 一个 section 16*16*16，空白世界默认垂直堆叠8个，从下到上0~8
+        section section = news.getSection(0);
+
+        return news;
+    }
+
+    @Meta(name)
+    public abstract string name();
+
+    @Meta(chunk_section_size)
+    public abstract long getChunkSectionSize();
+
+    @Meta(chunk_bottom_starting_height_point);
+    public abstract long getChunkBottomStartingHeightPoint();
+
+    @Meta(variable = exceed_storage)
+    public abstract bool getExceedStorage();
+
+    @Meta(variable = exceed_limit)
+    public abstract bool getExceedLimit();
+
+}

@@ -1,0 +1,15 @@
+{
+  "component_type" : "jbge-client:button",
+  "meta" : {
+    "name" : "jbge-client:exit_game_button",
+    "key" : "None"
+  },
+  "event" : {
+    "type" : "click",
+    "release_event" : {
+      "event" : "release",
+      "func" : "jbge-client:client_game_event/exit_game"
+    },
+    "child" : ["release_event"]
+  }
+}
