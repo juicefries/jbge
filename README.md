@@ -21,4 +21,4 @@ Additionally, some of the previous planning has been deleted.
 For information about the API, 
 please refer to the [documentation](/docs).
 
-##### date-2026-12-12
+##### date-2026-12-13
