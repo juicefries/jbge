@@ -43,7 +43,7 @@ public final class JavaBlockGameEngine implements ModInitializer {
 
     @Override
     public void onInitialize() {
-
+        log.info("JBGE loaded successfully.");
     }
 
 }

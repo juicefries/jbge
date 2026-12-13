@@ -57,24 +57,18 @@ class ModLoadTest {
         assertEquals("cn.jbge.client.DesktopModLoader", loader.get("entrance").getAsString());
 
         JsonArray mods = index.getAsJsonArray("mods");
-        assertEquals(4, mods.size(), "all four built-in mods should be loaded");
+        assertEquals(2, mods.size(), "the engine and the client mod should be loaded from the class path");
 
-        String first = mods.get(0).getAsJsonObject().get("id").getAsString();
-        assertEquals("java-block-game-engine", first, "the core mod must be loaded first");
+        JsonObject core = mods.get(0).getAsJsonObject();
+        assertEquals("java-block-game-engine", core.get("id").getAsString(), "the core mod must be loaded first");
+        JsonArray coreMain = core.getAsJsonObject("entrypoints").getAsJsonArray("main");
+        assertEquals("cn.jbge.JavaBlockGameEngine", coreMain.get(0).getAsString());
+        assertTrue(core.get("initialized").getAsBoolean(), "the core mod should be initialized");
 
-        int sml = -1;
-        int saa = -1;
-        for (int i = 0; i < mods.size(); i++) {
-            String id = mods.get(i).getAsJsonObject().get("id").getAsString();
-            if (id.equals("jbge-standard-material-library")) {
-                sml = i;
-            }
-            if (id.equals("jbge-survival-and-adventure")) {
-                saa = i;
-            }
-        }
-        assertTrue(sml >= 0, "the standard material library should be loaded");
-        assertTrue(saa >= 0, "the survival and adventure mod should be loaded");
-        assertTrue(sml < saa, "sml should be loaded before saa, because saa depends on it");
+        JsonObject client = mods.get(1).getAsJsonObject();
+        assertEquals("jbge-client", client.get("id").getAsString());
+        JsonArray clientEntrypoints = client.getAsJsonObject("entrypoints").getAsJsonArray("client");
+        assertEquals("cn.jbge.client.JBGEClient", clientEntrypoints.get(0).getAsString());
+        assertTrue(client.get("initialized").getAsBoolean(), "the client mod should be initialized");
     }
 }

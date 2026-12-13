@@ -28,14 +28,14 @@ package cn.jbge.api;
 import io.github.juicefries.fct.sign.ApiSign;
 import io.github.juicefries.fct.sign.Copyable;
 import io.github.juicefries.fct.util.Array;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.awt.Color;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
-import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
 
 /**
  * <h2>Color RGBA</h2>

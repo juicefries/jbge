@@ -4,7 +4,6 @@ plugins {
 }
 
 group = "cn.jbge"
-version = "0.0.1"
 description = "The desktop implementation of JBGE's client."
 
 repositories {

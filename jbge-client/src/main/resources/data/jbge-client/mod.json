@@ -3,7 +3,7 @@
   "id" : "jbge-client",
   "writtenName" : "JBGE-Client",
   "abbreviation" : ["jbge-client","client"],
-  "version" : "0.0.1",
+  "version" : "0.0.2",
   "description": ["JBGE's client-side mod, used to provide client-related resources."],
   "authors" : ["juicefries"],
   "contact": {
@@ -14,17 +14,10 @@
     "license" : "MIT"
   },
   "entrypoints" : {
-    "main" : "cn.jbge.client.ClientModInitializer"
+    "client" : "cn.jbge.client.JBGEClient"
   },
   "depends" : {
-    "jbge" : "~0.0.1",
-    "java": ">=25",
-    "libs" : [
-      {
-        "id" : "java-block-game-engine",
-        "version" : "0.0.1",
-        "schemaVersion" : 1
-      }
-    ]
+    "jbge" : "~0.0.2",
+    "java": ">=25"
   }
 }

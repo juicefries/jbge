@@ -1,7 +1,0 @@
-package cn.jbge;
-
-// 将变量指向元语句中的变量 方法不能拥有方法体
-public annotation Meta {
-    // 泛型类型 对应的变量
-    <T> variable();
-}

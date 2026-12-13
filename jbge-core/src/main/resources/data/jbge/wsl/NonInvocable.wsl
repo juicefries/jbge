@@ -1,6 +1,0 @@
-package cn.jbge;
-
-// 表示该方法 除了java层调用以外在 世界SDL语言 中不可调用
-public annotation NonInvocable {
-
-}

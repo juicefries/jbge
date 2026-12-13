@@ -38,8 +38,6 @@ public final class Registries implements Uninitialized {
         ROOT = RegistryKey.build(root,null);
     }
 
-    public final static RegistryKey<Block> BLOCK = child("block");
-
 
     @Contract("null -> fail")
     public static <T> @NonNull RegistryKey<T> child(String path) {

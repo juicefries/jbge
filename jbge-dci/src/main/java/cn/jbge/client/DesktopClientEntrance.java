@@ -26,12 +26,11 @@
 package cn.jbge.client;
 
 
-import cn.jbge.api.Renderer;
 import io.github.juicefries.fct.lwjgl.LwjglConfig;
 import io.github.juicefries.fct.lwjgl.LwjglContainer;
 import io.github.juicefries.fct.lwjgl.WindowHint;
 import io.github.juicefries.fct.lwjgl.callback.Event;
-import io.github.juicefries.fct.lwjgl.callback.listener.*;
+import io.github.juicefries.fct.lwjgl.callback.listener.CloseAdapter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.glfw.GLFW;
@@ -54,26 +53,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @since 0.0.1
  * @author juicefries
  */
-public final class DesktopClientEntrance implements ClientEntrance {
+public final class DesktopClientEntrance {
 
 
     private static final Logger log = LogManager.getLogger(DesktopClientEntrance.class);
-
-    Renderer renderer;
-
-    public DesktopClientEntrance() {
-
-    }
-
-    @Override
-    public void onInitialize(ClientRuntimeContext context) {
-
-    }
-
-    @Override
-    public void onStop() {
-
-    }
 
     @SuppressWarnings("UnnecessaryModifier")
     public static void main(String[] args) {

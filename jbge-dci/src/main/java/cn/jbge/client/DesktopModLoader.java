@@ -25,12 +25,14 @@
 
 package cn.jbge.client;
 
+import cn.jbge.api.ClientModInitializer;
 import cn.jbge.api.ModInfo;
 import cn.jbge.api.ModInitializer;
 import cn.jbge.api.ModLoader;
 import cn.jbge.asset.AssetsManager;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -41,15 +43,7 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -62,10 +56,15 @@ import java.util.zip.ZipFile;
  *     <br>
  *     It scans the built-in mods from the class path and the external mods
  *     from {@code <home>/mods/*.jar}, sorts every mod by its declared
- *     dependencies, then initializes them in that order.
+ *     dependencies, then initializes the entry points of every mod.
  *     <br>
- *     The core mod {@code java-block-game-engine} is always loaded first
- *     and cannot be disabled.
+ *     Every {@code main} entry point is called first. When the loader belongs
+ *     to a client, every {@code client} entry point is called afterwards.
+ *     A mod may declare a string or an array of strings for each entry point.
+ *     <br>
+ *     A mod without any entry point is still discovered and ordered, but it
+ *     is not initialized. The core mod {@code java-block-game-engine} is
+ *     always loaded first and cannot be disabled.
  * </p>
  *
  * @author juicefries
@@ -79,13 +78,44 @@ public class DesktopModLoader implements ModLoader {
      */
     public static final String CORE_MOD_ID = "java-block-game-engine";
 
+    /**
+     * The entry point kind that runs on every side of the game.
+     * @since 0.0.2
+     */
+    public static final String MAIN_ENTRYPOINT = "main";
+
+    /**
+     * The entry point kind that only runs on the client side.
+     * @since 0.0.2
+     */
+    public static final String CLIENT_ENTRYPOINT = "client";
+
     private static final String MOD_JSON_PATTERN = "data/[^/]+/mod\\.json";
     private static final String BUILT_IN_SOURCE = "builtin";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Logger log = LogManager.getLogger(DesktopModLoader.class);
 
-    public DesktopModLoader() {
+    private final boolean clientSide;
 
+    /**
+     * Creates a loader that initializes both the {@code main} and the
+     * {@code client} entry points.
+     *
+     * @since 0.0.2
+     */
+    public DesktopModLoader() {
+        this(true);
+    }
+
+    /**
+     * Creates a loader for the given side.
+     *
+     * @param clientSide whether the {@code client} entry points should be
+     *                   initialized.
+     * @since 0.0.2
+     */
+    public DesktopModLoader(boolean clientSide) {
+        this.clientSide = clientSide;
     }
 
     @Override
@@ -106,9 +136,10 @@ public class DesktopModLoader implements ModLoader {
         List<ModInfo> mods = ordered.stream().map(record -> record.info).toList();
         StringBuilder listing = new StringBuilder();
         for (ModInfo mod : mods) {
-            listing.append(System.lineSeparator()).append("    - ").append(mod);
+            listing.append(System.lineSeparator()).append("    - ").append(mod)
+                    .append(mod.isInitialized() ? "" : " (not initialized)");
         }
-        log.info("Loaded {} mod(s):{}", mods.size(), listing);
+        log.info("Discovered {} mod(s):{}", mods.size(), listing);
         return mods;
     }
 
@@ -209,14 +240,22 @@ public class DesktopModLoader implements ModLoader {
         if (!id.equals(rawId)) {
             log.warn("Mod id contains surrounding whitespace, using '{}' (source: {}).", id, source);
         }
-        String entrypoint = json.entrypoints == null || json.entrypoints.main == null
-                ? null : json.entrypoints.main.trim();
-        if (entrypoint == null || entrypoint.isEmpty()) {
-            throw new ModLoadException("Missing main entry point for mod '" + id + "' (" + source + ").");
-        }
         String version = json.version == null ? "" : json.version.trim();
 
-        ModInfo info = new ModInfo(id, version, entrypoint, source);
+        ModInfo info = new ModInfo(id, version, source);
+        Map<String, List<String>> entrypoints = new LinkedHashMap<>();
+        if (json.entrypoints != null) {
+            List<String> main = normalizeEntrypoints(json.entrypoints.main, MAIN_ENTRYPOINT, id);
+            if (!main.isEmpty()) {
+                entrypoints.put(MAIN_ENTRYPOINT, main);
+            }
+            List<String> client = normalizeEntrypoints(json.entrypoints.client, CLIENT_ENTRYPOINT, id);
+            if (!client.isEmpty()) {
+                entrypoints.put(CLIENT_ENTRYPOINT, client);
+            }
+        }
+        info.setEntrypoints(entrypoints);
+
         List<String> dependencies = new ArrayList<>();
         if (json.depends != null && json.depends.libs != null) {
             for (Lib lib : json.depends.libs) {
@@ -227,6 +266,39 @@ public class DesktopModLoader implements ModLoader {
         }
         info.setDependencies(dependencies);
         return new ModRecord(info, jar, loader);
+    }
+
+    private static List<String> normalizeEntrypoints(JsonElement element, String kind, String modId) {
+        List<String> classes = new ArrayList<>();
+        if (element == null || element.isJsonNull()) {
+            return classes;
+        }
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+            addEntrypoint(classes, element.getAsString(), kind, modId);
+            return classes;
+        }
+        if (!element.isJsonArray()) {
+            throw new ModLoadException("Invalid " + kind + " entry point for mod '" + modId
+                    + "': expected a string or an array of strings.");
+        }
+        for (JsonElement item : element.getAsJsonArray()) {
+            if (!item.isJsonPrimitive() || !item.getAsJsonPrimitive().isString()) {
+                throw new ModLoadException("Invalid " + kind + " entry point for mod '" + modId
+                        + "': expected a string or an array of strings.");
+            }
+            addEntrypoint(classes, item.getAsString(), kind, modId);
+        }
+        return classes;
+    }
+
+    private static void addEntrypoint(List<String> classes, String raw, String kind, String modId) {
+        String className = raw == null ? "" : raw.trim();
+        if (className.isEmpty()) {
+            throw new ModLoadException("Empty " + kind + " entry point for mod '" + modId + "'.");
+        }
+        if (!classes.contains(className)) {
+            classes.add(className);
+        }
     }
 
     private static void register(Map<String, ModRecord> byId, ModRecord record) {
@@ -299,41 +371,81 @@ public class DesktopModLoader implements ModLoader {
         return missing;
     }
 
-    private static void initializeMods(List<ModRecord> ordered) {
+    private void initializeMods(List<ModRecord> ordered) {
         int order = 0;
         for (ModRecord record : ordered) {
-            ModInfo info = record.info;
-            info.setOrder(order++);
-            log.info("Initializing mod {}@{} ...", info.getId(), info.getVersion());
-
-            ClassLoader loader = record.loader == null
-                    ? DesktopModLoader.class.getClassLoader() : record.loader;
-            Class<?> type;
-            try {
-                type = Class.forName(info.getEntrypoint(), true, loader);
-            } catch (ClassNotFoundException e) {
-                throw new ModLoadException("Entry point not found: " + info.getEntrypoint()
-                        + " (mod " + info.getId() + ").", e);
-            }
-
-            Object instance;
-            try {
-                instance = type.getDeclaredConstructor().newInstance();
-            } catch (ReflectiveOperationException e) {
-                throw new ModLoadException("Unable to create the entry point of mod " + info.getId() + ".", e);
-            }
-            if (!(instance instanceof ModInitializer initializer)) {
-                throw new ModLoadException("The entry point of mod " + info.getId()
-                        + " does not implement ModInitializer.");
-            }
-
-            try {
-                initializer.onInitialize();
-            } catch (Exception e) {
-                throw new ModLoadException("Mod " + info.getId() + " failed during initialization.", e);
-            }
-            log.info("Mod {} initialized.", info.getId());
+            record.info.setOrder(order++);
         }
+
+        runPhase(ordered, MAIN_ENTRYPOINT, ModInitializer.class);
+        if (clientSide) {
+            log.info("Initializing client entry points.");
+            runPhase(ordered, CLIENT_ENTRYPOINT, ClientModInitializer.class);
+        }
+
+        for (ModRecord record : ordered) {
+            ModInfo info = record.info;
+            if (info.isInitialized()) {
+                continue;
+            }
+            if (info.getEntrypoints().isEmpty()) {
+                log.warn("Mod {} has no entry point, discovered but not initialized.", info.getId());
+            } else if (!clientSide && !info.getEntrypoints().containsKey(MAIN_ENTRYPOINT)) {
+                log.info("Mod {} only declares client entry points and is not initialized on this host.",
+                        info.getId());
+            }
+        }
+    }
+
+    private void runPhase(List<ModRecord> ordered, String kind, Class<?> requiredType) {
+        for (ModRecord record : ordered) {
+            List<String> classes = record.info.getEntrypoints().get(kind);
+            if (classes == null || classes.isEmpty()) {
+                continue;
+            }
+            for (String className : classes) {
+                initializeEntrypoint(record, kind, className, requiredType);
+            }
+        }
+    }
+
+    private void initializeEntrypoint(ModRecord record, String kind, String className, Class<?> requiredType) {
+        ModInfo info = record.info;
+        ClassLoader loader = record.loader == null
+                ? DesktopModLoader.class.getClassLoader() : record.loader;
+        Class<?> type;
+        try {
+            type = Class.forName(className, true, loader);
+        } catch (ClassNotFoundException e) {
+            throw new ModLoadException("Entry point class not found: " + className
+                    + " (mod " + info.getId() + ", " + kind + " entry point). "
+                    + "The entry point may reference classes that are not available on this side.", e);
+        }
+
+        Object instance;
+        try {
+            instance = type.getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new ModLoadException("Unable to create the " + kind + " entry point "
+                    + className + " of mod " + info.getId() + ".", e);
+        }
+        if (!requiredType.isInstance(instance)) {
+            throw new ModLoadException("The " + kind + " entry point of mod " + info.getId()
+                    + " does not implement " + requiredType.getSimpleName() + ": " + className + ".");
+        }
+
+        try {
+            if (instance instanceof ModInitializer initializer) {
+                initializer.onInitialize();
+            } else if (instance instanceof ClientModInitializer initializer) {
+                initializer.onInitialize();
+            }
+        } catch (RuntimeException e) {
+            throw new ModLoadException("Mod " + info.getId() + " failed during initialization ("
+                    + kind + " entry point).", e);
+        }
+        info.setInitialized(true);
+        log.info("Mod {} initialized ({} entry point).", info.getId(), kind);
     }
 
     private record ModRecord(ModInfo info, Path jar, ClassLoader loader) {
@@ -348,7 +460,8 @@ public class DesktopModLoader implements ModLoader {
     }
 
     private static final class Entrypoints {
-        private String main;
+        private JsonElement main;
+        private JsonElement client;
     }
 
     private static final class Depends {

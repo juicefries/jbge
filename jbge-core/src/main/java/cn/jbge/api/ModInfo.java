@@ -26,7 +26,9 @@
 package cn.jbge.api;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * <h2>Mod information</h2>
@@ -35,6 +37,9 @@ import java.util.List;
  *     The index entry of a loaded mod, written into {@code mods/index.json}.
  *     <br>
  *     Instances are plain data and are also used for JSON serialization.
+ *     <br>
+ *     The {@code entrypoints} map describes which class names a mod declares
+ *     for every entry point kind, for example {@code main} or {@code client}.
  * </p>
  *
  * @author juicefries
@@ -44,19 +49,19 @@ public final class ModInfo {
 
     private String id;
     private String version;
-    private String entrypoint;
+    private Map<String, List<String>> entrypoints = new LinkedHashMap<>();
     private String source;
     private List<String> dependencies = new ArrayList<>();
     private int order;
+    private boolean initialized;
 
     public ModInfo() {
 
     }
 
-    public ModInfo(String id, String version, String entrypoint, String source) {
+    public ModInfo(String id, String version, String source) {
         this.id = id;
         this.version = version;
-        this.entrypoint = entrypoint;
         this.source = source;
     }
 
@@ -76,12 +81,12 @@ public final class ModInfo {
         this.version = version;
     }
 
-    public String getEntrypoint() {
-        return entrypoint;
+    public Map<String, List<String>> getEntrypoints() {
+        return entrypoints;
     }
 
-    public void setEntrypoint(String entrypoint) {
-        this.entrypoint = entrypoint;
+    public void setEntrypoints(Map<String, List<String>> entrypoints) {
+        this.entrypoints = entrypoints == null ? new LinkedHashMap<>() : entrypoints;
     }
 
     public String getSource() {
@@ -106,6 +111,14 @@ public final class ModInfo {
 
     public void setOrder(int order) {
         this.order = order;
+    }
+
+    public boolean isInitialized() {
+        return initialized;
+    }
+
+    public void setInitialized(boolean initialized) {
+        this.initialized = initialized;
     }
 
     @Override

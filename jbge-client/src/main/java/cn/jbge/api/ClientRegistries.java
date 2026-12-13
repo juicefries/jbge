@@ -25,16 +25,35 @@
 
 package cn.jbge.api;
 
-import cn.jbge.scene.ComponentType;
+import io.github.juicefries.fct.sign.Uninitialized;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
-public final class ClientRegistries {
+public final class ClientRegistries implements Uninitialized {
 
-    public final static RegistryKey<ComponentType> COMPONENT_TYPE;
-    public final static RegistryKey<ClientGameEvent> CLIENT_GAME_EVENT;
+    public final static String CLIENT_DEFAULT_NAMESPACE = "jbge-client";
+    public final static RegistryKey<RegistryKey<?>> ROOT;
 
     static {
-        COMPONENT_TYPE = Registries.child("component_type");
-        CLIENT_GAME_EVENT = Registries.child("client_game_event");
+        Identifier identifier = Identifier.withNamespace(CLIENT_DEFAULT_NAMESPACE,"root");
+        ROOT = RegistryKey.build(identifier,null);
+
+    }
+
+
+    @Contract("null -> fail")
+    public static <T> @NonNull RegistryKey<T> child(String path) {
+        if (path == null) {
+            throw new NullPointerException("path is null!");
+        }
+        var identifier = Identifier.withNamespace(CLIENT_DEFAULT_NAMESPACE,path);
+        RegistryKey<T> key = RegistryKey.build(identifier, ROOT);
+        ROOT.register(key.getIdentifier(), key);
+        return key;
+    }
+
+    private ClientRegistries() {
+
     }
 
 }

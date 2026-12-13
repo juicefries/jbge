@@ -40,7 +40,14 @@ import java.util.List;
  *     and is replaced as a whole, so at most one loader is active at a time.
  *     <br>
  *     The loader scans the built-in mods and the mods directory,
- *     resolves the dependency order and initializes every mod.
+ *     resolves the dependency order and initializes every mod entry point.
+ *     <br>
+ *     Entry points are initialized in phases: every {@code main} entry point
+ *     is called first, then every {@code client} entry point. A host that is
+ *     not a client only calls the {@code main} entry points.
+ *     <br>
+ *     A mod without a declared entry point is still discovered and ordered,
+ *     but it is never initialized.
  * </p>
  *
  * @author juicefries
@@ -53,7 +60,7 @@ public interface ModLoader {
      *
      * @param assets the assets manager, used for reading every resource.
      * @param home   the runtime directory of the game.
-     * @return every loaded mod, in load order.
+     * @return every discovered mod, in load order.
      * @throws RuntimeException when the mods cannot be loaded.
      * @since 0.0.1
      */

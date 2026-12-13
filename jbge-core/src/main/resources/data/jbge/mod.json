@@ -3,7 +3,7 @@
   "id" : "java-block-game-engine",
   "writtenName" : "JavaBlockGameEngine",
   "abbreviation" : ["jbge","JBGE"],
-  "version" : "0.0.1",
+  "version" : "0.0.2",
   "description": ["That's right, in actual operation JBGE also counts as a file, at least I personally find that very interesting."],
   "authors" : ["juicefries"],
   "contact": {
@@ -17,7 +17,7 @@
     "main" : "cn.jbge.JavaBlockGameEngine"
   },
   "depends" : {
-    "jbge" : "~0.0.1",
+    "jbge" : "~all",
     "java": ">=25"
   }
 }

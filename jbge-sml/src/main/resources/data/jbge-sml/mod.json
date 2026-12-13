@@ -1,0 +1,23 @@
+{
+  "schemaVersion" : 1,
+  "id" : "jbge-standard-material-library",
+  "writtenName" : "JBGE-StandardMaterialLibrary",
+  "abbreviation" : ["jbge-sml","JBGE-SML","sml","SML"],
+  "version" : "0.0.2",
+  "description": ["JBGE's standard material library provides some resources."],
+  "authors" : ["juicefries"],
+  "contact": {
+    "homepage" : "https://jbge.cn/",
+    "sources" : "https://github.com/juicefries/jbge"
+  },
+  "licenses" : {
+    "license" : "MIT"
+  },
+  "entrypoints" : {
+    "main" : "cn.jbge.sml.StandardMaterialLibrary"
+  },
+  "depends" : {
+    "jbge" : "~0.0.2",
+    "java": ">=25"
+  }
+}

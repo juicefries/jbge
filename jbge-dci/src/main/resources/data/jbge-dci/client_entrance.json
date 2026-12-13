@@ -1,7 +1,0 @@
-{
-  "name" : "DesktopClientEntrance",
-  "authors" : ["juicefries"],
-  "version" : "0.0.1",
-  "description" : "The default desktop client entry of JBGE.",
-  "entrance" : "cn.jbge.client.DesktopClientEntrance"
-}

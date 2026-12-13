@@ -41,12 +41,7 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -109,7 +104,8 @@ public final class DesktopClientBootstrap {
 
             List<ModInfo> mods = loader.load(assets, home);
             writeIndex(home, info, mods);
-            log.info("Mod loading finished, {} mod(s) initialized.", mods.size());
+            long initialized = mods.stream().filter(ModInfo::isInitialized).count();
+            log.info("Mod loading finished, {} mod(s) discovered, {} initialized.", mods.size(), initialized);
         } catch (ModLoadException e) {
             log.error("Mod loading failed: {}", e.getMessage(), e);
             showError(e.getMessage());
