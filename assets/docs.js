@@ -479,7 +479,11 @@
         var list = versions();
         if (!list.length) { versionBox.innerHTML = ''; return; }
         var current = currentVersion();
-        var html = '<label for="version-select">' + esc(T('docs.version')) + '</label>';
+        var versionLabel = T('docs.version');
+        if (versionLabel === 'docs.version') {
+            versionLabel = (window.JBGE_I18N && window.JBGE_I18N.lang === 'en') ? 'Version' : '版本';
+        }
+        var html = '<label for="version-select">' + esc(versionLabel) + '</label>';
         html += '<select id="version-select">';
         list.forEach(function (v) {
             var disabled = v.available ? '' : ' disabled';
