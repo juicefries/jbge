@@ -1,27 +1,78 @@
 {
-  "langs": [
+  "repo": "juicefries/jbge",
+  "ref": "main",
+  "source": "https://cdn.jsdelivr.net/gh/juicefries/jbge@main/docs",
+  "fallback": "https://raw.githubusercontent.com/juicefries/jbge/main/docs",
+  "versions": [
     {
-      "id": "zh_CN",
-      "label": "中文",
-      "groups": [
+      "id": "0.0.2",
+      "label": "0.0.2",
+      "available": true,
+      "langs": [
         {
-          "title": "API / 模组 / 0.0.1",
-          "items": [
-            { "title": "模组简介", "path": "api/mod/0.0.1/ModuleIntroduction.md" },
-            { "title": "模组依赖", "path": "api/mod/0.0.1/ModuleDependency.md" }
+          "id": "zh_CN",
+          "label": "中文",
+          "groups": [
+            {
+              "title": "API / 模组",
+              "items": [
+                { "title": "模组简介", "path": "api/mod/ModuleIntroduction.md" },
+                { "title": "模组依赖", "path": "api/mod/ModuleDependency.md" },
+                { "title": "模组入口", "path": "api/mod/ModuleEntrypoints.md" },
+                { "title": "模组加载器", "path": "api/mod/ModuleLoader.md" },
+                { "title": "注册表", "path": "api/mod/ModuleRegistry.md" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en_US",
+          "label": "English",
+          "groups": [
+            {
+              "title": "API / Mod",
+              "items": [
+                { "title": "Module Introduction", "path": "api/mod/ModuleIntroduction.md" },
+                { "title": "Module Dependency", "path": "api/mod/ModuleDependency.md" },
+                { "title": "Module Entrypoints", "path": "api/mod/ModuleEntrypoints.md" },
+                { "title": "Module Loader", "path": "api/mod/ModuleLoader.md" },
+                { "title": "Module Registry", "path": "api/mod/ModuleRegistry.md" }
+              ]
+            }
           ]
         }
       ]
     },
     {
-      "id": "en_US",
-      "label": "English",
-      "groups": [
+      "id": "0.0.1",
+      "label": "0.0.1",
+      "available": true,
+      "source": "docs",
+      "langs": [
         {
-          "title": "API / Mod / 0.0.1",
-          "items": [
-            { "title": "Module Introduction", "path": "api/mod/0.0.1/ModuleIntroduction.md" },
-            { "title": "Module Dependency", "path": "api/mod/0.0.1/ModuleDependency.md" }
+          "id": "zh_CN",
+          "label": "中文",
+          "groups": [
+            {
+              "title": "API / 模组 / 0.0.1",
+              "items": [
+                { "title": "模组简介", "path": "api/mod/0.0.1/ModuleIntroduction.md" },
+                { "title": "模组依赖", "path": "api/mod/0.0.1/ModuleDependency.md" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en_US",
+          "label": "English",
+          "groups": [
+            {
+              "title": "API / Mod / 0.0.1",
+              "items": [
+                { "title": "Module Introduction", "path": "api/mod/0.0.1/ModuleIntroduction.md" },
+                { "title": "Module Dependency", "path": "api/mod/0.0.1/ModuleDependency.md" }
+              ]
+            }
           ]
         }
       ]

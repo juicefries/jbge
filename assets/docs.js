@@ -1,6 +1,8 @@
 /* JBGE website — documentation reader.
  * A small, dependency-free Markdown renderer plus the docs page controller.
- * Works with plain GitHub Pages: no build step, no CDN. */
+ * Documentation lives in the main repository (juicefries/jbge) and is read
+ * straight from a CDN, so the gh-pages branch never carries a docs copy.
+ * The version picker is driven by assets/docs-index.json. */
 (function () {
     'use strict';
 
@@ -333,34 +335,70 @@
     var sidebarNav = document.getElementById('doc-tree');
     var sidebar = document.getElementById('doc-sidebar');
     var langBox = document.getElementById('lang-switch');
+    var versionBox = document.getElementById('version-switch');
     var metaBox = document.getElementById('doc-meta');
 
-    var state = { langs: null, lang: null, path: null };
+    var state = { index: null, version: null, lang: null, path: null };
 
-    function findLang(id) {
-        return state.langs ? state.langs.filter(function (l) { return l.id === id; })[0] || null : null;
+    function versions() {
+        return (state.index && state.index.versions) || [];
     }
 
-    function findDoc(langId, path) {
-        var lang = findLang(langId);
+    function findVersion(id) {
+        var list = versions();
+        for (var i = 0; i < list.length; i += 1) {
+            if (list[i].id === id) return list[i];
+        }
+        return null;
+    }
+
+    function currentVersion() {
+        var v = findVersion(state.version);
+        if (v) return v;
+        var list = versions();
+        for (var i = 0; i < list.length; i += 1) {
+            if (list[i].available) return list[i];
+        }
+        return list[0] || null;
+    }
+
+    function findLang(version, langId) {
+        if (!version || !version.langs) return null;
+        for (var i = 0; i < version.langs.length; i += 1) {
+            if (version.langs[i].id === langId) return version.langs[i];
+        }
+        return null;
+    }
+
+    function findDoc(version, langId, path) {
+        var lang = findLang(version, langId);
         if (!lang) return null;
         for (var g = 0; g < lang.groups.length; g += 1) {
             var items = lang.groups[g].items;
             for (var k = 0; k < items.length; k += 1) {
-                if (items[k].path === path) return { group: lang.groups[g], item: items[k], index: k };
+                if (items[k].path === path) {
+                    return { group: lang.groups[g], item: items[k], index: k };
+                }
             }
         }
         return null;
     }
 
-    function firstDoc(langId) {
-        var lang = findLang(langId);
+    function firstDoc(version, langId) {
+        var lang = findLang(version, langId);
         if (!lang || !lang.groups.length || !lang.groups[0].items.length) return null;
         return { group: lang.groups[0], item: lang.groups[0].items[0] };
     }
 
-    function flatDocs(langId) {
-        var lang = findLang(langId);
+    function defaultLangOf(version) {
+        if (!version || !version.langs || !version.langs.length) return null;
+        var preferred = docLangOf(siteLang());
+        if (findLang(version, preferred)) return preferred;
+        return version.langs[0].id;
+    }
+
+    function flatDocs(version, langId) {
+        var lang = findLang(version, langId);
         var out = [];
         if (!lang) return out;
         lang.groups.forEach(function (g) {
@@ -371,27 +409,99 @@
         return out;
     }
 
-    function docPathOf(langId, path) {
-        return 'docs/' + langId + '/' + path;
+    function versionSource(version) {
+        var source = (version && version.source) || (state.index && state.index.source) || '';
+        return String(source).replace(/\/+$/, '');
+    }
+
+    function versionFallback(version) {
+        var fallback = (version && version.fallback) || (state.index && state.index.fallback) || '';
+        return String(fallback).replace(/\/+$/, '');
+    }
+
+    function docUrl(version, langId, path) {
+        return versionSource(version) + '/' + langId + '/' + path;
+    }
+
+    function fallbackUrl(version, langId, path) {
+        var base = versionFallback(version);
+        return base ? base + '/' + langId + '/' + path : null;
+    }
+
+    var FETCH_TIMEOUT_MS = 10000;
+
+    function fetchText(url, timeoutMs) {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = null;
+        if (controller) {
+            timer = setTimeout(function () { controller.abort(); }, timeoutMs || FETCH_TIMEOUT_MS);
+        }
+        var options = { cache: 'no-cache' };
+        if (controller) options.signal = controller.signal;
+        return fetch(url, options).then(function (res) {
+            if (timer) clearTimeout(timer);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        }).catch(function (err) {
+            if (timer) clearTimeout(timer);
+            if (err && err.name === 'AbortError') throw new Error('timeout');
+            throw new Error((err && err.message) || 'fetch failed');
+        });
+    }
+
+    function loadDoc(version, langId, path) {
+        var primary = docUrl(version, langId, path);
+        var secondary = fallbackUrl(version, langId, path);
+        return fetchText(primary).catch(function (firstError) {
+            if (!secondary) throw firstError;
+            return fetchText(secondary).catch(function () {
+                throw new Error(firstError.message + ' / fallback failed');
+            });
+        });
     }
 
     function parseHash() {
         var raw = location.hash.replace(/^#\/?/, '');
         if (!raw) return null;
         raw = decodeURIComponent(raw);
-        var m = raw.match(/^([A-Za-z0-9_-]+)\/(.+\.md)$/);
-        return m ? { lang: m[1], path: m[2] } : null;
+        var parts = raw.split('/');
+        if (parts.length < 3) return null;
+        return { version: parts[0], lang: parts[1], path: parts.slice(2).join('/') };
     }
 
-    function setHash(langId, path) {
-        var next = '#/' + langId + '/' + path;
+    function setHash(versionId, langId, path) {
+        var next = '#/' + versionId + '/' + langId + '/' + path;
         if (location.hash !== next) location.hash = next;
     }
 
-    function renderLangs() {
-        if (!langBox) return;
+    function renderVersions() {
+        if (!versionBox) return;
+        var list = versions();
+        if (!list.length) { versionBox.innerHTML = ''; return; }
+        var current = currentVersion();
+        var html = '<label for="version-select">' + esc(T('docs.version')) + '</label>';
+        html += '<select id="version-select">';
+        list.forEach(function (v) {
+            var disabled = v.available ? '' : ' disabled';
+            var note = v.available ? '' : ' · ' + (T('docs.versionNone') || v.note || '');
+            html += '<option value="' + escAttr(v.id) + '"' +
+                (current && v.id === current.id ? ' selected' : '') + disabled + '>' +
+                esc(v.label + note) + '</option>';
+        });
+        html += '</select>';
+        versionBox.innerHTML = html;
+        var select = versionBox.querySelector('select');
+        if (select) {
+            select.addEventListener('change', function () {
+                switchVersion(select.value);
+            });
+        }
+    }
+
+    function renderLangs(version) {
+        if (!langBox || !version) return;
         var active = docLangOf(siteLang());
-        langBox.innerHTML = state.langs.map(function (l) {
+        langBox.innerHTML = (version.langs || []).map(function (l) {
             return '<button type="button" data-lang="' + escAttr(l.id) + '"' +
                 (l.id === active ? ' class="active"' : '') + '>' + esc(l.label) + '</button>';
         }).join('');
@@ -404,40 +514,43 @@
         });
     }
 
-    function renderTree(langId) {
+    function renderTree(version, langId) {
         if (!sidebarNav) return;
-        var lang = findLang(langId);
+        var lang = findLang(version, langId);
         if (!lang) { sidebarNav.innerHTML = ''; return; }
         var html = '';
         lang.groups.forEach(function (g) {
             html += '<div class="tree-group"><div class="tree-group-title">' + esc(g.title) + '</div>';
             g.items.forEach(function (it) {
                 var active = (it.path === state.path) ? ' active' : '';
-                html += '<a class="tree-item' + active + '" href="#/' + escAttr(langId) + '/' + escAttr(it.path) + '">' +
-                    esc(it.title) + '</a>';
+                html += '<a class="tree-item' + active + '" href="#/' + escAttr(version.id) + '/' +
+                    escAttr(langId) + '/' + escAttr(it.path) + '">' + esc(it.title) + '</a>';
             });
             html += '</div>';
         });
         sidebarNav.innerHTML = html;
     }
 
-    function switchDocLang(langId) {
-        if (!state.langs) return;
-        var same = findDoc(langId, state.path);
-        if (same) {
-            setHash(langId, state.path);
-        } else {
-            var fd = firstDoc(langId);
-            if (fd) setHash(langId, fd.item.path);
-        }
+    function switchVersion(versionId) {
+        var version = findVersion(versionId);
+        if (!version || !version.available) return;
+        var lang = defaultLangOf(version);
+        if (!lang) return;
+        var fd = firstDoc(version, lang);
+        if (!fd) return;
+        setHash(version.id, lang, fd.item.path);
     }
 
-    function docTarget(rest) {
-        var segs = rest.split('/');
-        if (segs.length > 1 && findLang(segs[0])) {
-            return { lang: segs[0], path: segs.slice(1).join('/') };
+    function switchDocLang(langId) {
+        var version = currentVersion();
+        if (!version || !findLang(version, langId)) return;
+        var same = findDoc(version, langId, state.path);
+        if (same) {
+            setHash(version.id, langId, state.path);
+        } else {
+            var fd = firstDoc(version, langId);
+            if (fd) setHash(version.id, langId, fd.item.path);
         }
-        return { lang: state.lang, path: rest };
     }
 
     function resolveLink(href) {
@@ -445,22 +558,24 @@
         if (!href) return null;
         if (/^https?:\/\//i.test(href) || href.indexOf('//') === 0) return null;
         if (href.indexOf('/docs/') === 0) {
-            return docTarget(href.slice('/docs/'.length));
+            href = href.slice('/docs/'.length);
+        } else if (href.indexOf('docs/') === 0) {
+            href = href.slice('docs/'.length);
+        } else if (!/\.md$/.test(href) || href.indexOf('://') >= 0) {
+            return null;
         }
-        if (href.indexOf('docs/') === 0) {
-            return docTarget(href.slice('docs/'.length));
+        var parts = href.split('/');
+        if (parts.length > 1 && (parts[0] === 'zh_CN' || parts[0] === 'en_US')) {
+            return { lang: parts[0], path: parts.slice(1).join('/') };
         }
-        if (/\.md$/.test(href) && href.indexOf('://') < 0) {
-            var base = state.path.split('/').slice(0, -1).join('/');
-            var joined = (base ? base + '/' : '') + href.replace(/^\.\//, '');
-            var parts = [];
-            joined.split('/').forEach(function (seg) {
-                if (seg === '..') parts.pop();
-                else if (seg !== '.') parts.push(seg);
-            });
-            return { lang: state.lang, path: parts.join('/') };
-        }
-        return null;
+        var base = state.path.split('/').slice(0, -1).join('/');
+        var joined = (base ? base + '/' : '') + href.replace(/^\.\//, '');
+        var stack = [];
+        joined.split('/').forEach(function (seg) {
+            if (seg === '..') stack.pop();
+            else if (seg !== '.') stack.push(seg);
+        });
+        return { lang: state.lang, path: stack.join('/') };
     }
 
     function renderToc() {
@@ -483,9 +598,9 @@
         });
     }
 
-    function renderPager(langId, path) {
+    function renderPager(version, langId, path) {
         if (!pagerBox) return;
-        var all = flatDocs(langId);
+        var all = flatDocs(version, langId);
         var idx = -1;
         for (var k = 0; k < all.length; k += 1) {
             if (all[k].item.path === path) { idx = k; break; }
@@ -495,10 +610,12 @@
         var next = idx < all.length - 1 ? all[idx + 1].item : null;
         var html = '';
         if (prev) {
-            html += '<a href="#/' + escAttr(langId) + '/' + escAttr(prev.path) + '"><small>' + esc(T('docs.prev')) + '</small>' + esc(prev.title) + '</a>';
+            html += '<a href="#/' + escAttr(version.id) + '/' + escAttr(langId) + '/' +
+                escAttr(prev.path) + '"><small>' + esc(T('docs.prev')) + '</small>' + esc(prev.title) + '</a>';
         }
         if (next) {
-            html += '<a class="next" href="#/' + escAttr(langId) + '/' + escAttr(next.path) + '"><small>' + esc(T('docs.next')) + '</small>' + esc(next.title) + '</a>';
+            html += '<a class="next" href="#/' + escAttr(version.id) + '/' + escAttr(langId) + '/' +
+                escAttr(next.path) + '"><small>' + esc(T('docs.next')) + '</small>' + esc(next.title) + '</a>';
         }
         pagerBox.innerHTML = html;
     }
@@ -507,34 +624,31 @@
         if (article) article.innerHTML = '<div class="doc-error">' + esc(msg) + '</div>';
     }
 
-    function showDoc(langId, path, options) {
-        options = options || {};
+    function showDoc(version, langId, path) {
+        state.version = version.id;
         state.lang = langId;
         state.path = path;
 
-        renderLangs();
-        renderTree(langId);
-
-        var url = docPathOf(langId, path);
-        var metaUrl = url;
+        renderVersions();
+        renderLangs(version);
+        renderTree(version, langId);
 
         if (metaBox) {
-            metaBox.innerHTML = '<span>' + esc(T('docs.meta')) + '</span><span>docs/' + esc(langId) + '/' + esc(path) + '</span>';
+            metaBox.innerHTML =
+                '<span>v' + esc(version.id) + ' · ' + esc(langId) + '</span>' +
+                '<span>' + esc(path) + '</span>' +
+                '<span class="doc-source" title="' + escAttr(T('docs.source')) + '">' +
+                (version.source && !/^https?:/i.test(version.source) ? 'local' : 'GitHub main') + '</span>';
         }
 
-        if (!options.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
-
+        window.scrollTo({ top: 0, behavior: 'auto' });
         if (article) {
             article.innerHTML = '<div class="doc-loading">' + esc(T('docs.loading')) + '</div>';
         }
 
-        fetch(url, { cache: 'no-cache' })
-            .then(function (res) {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                return res.text();
-            })
+        loadDoc(version, langId, path)
             .then(function (text) {
-                var found = findDoc(langId, path);
+                var found = findDoc(version, langId, path);
                 if (article) {
                     article.innerHTML = '<div class="md">' + renderMarkdown(text) + '</div>';
                 }
@@ -542,56 +656,62 @@
                     document.title = found.item.title + T('docs.titleSuffix');
                 }
                 renderToc();
-                renderPager(langId, path);
+                renderPager(version, langId, path);
                 if (sidebar && sidebar.classList.contains('open')) sidebar.classList.remove('open');
                 var parsed = parseHash();
-                if (!parsed || parsed.lang !== langId || parsed.path !== path) {
-                    history.replaceState(null, '', '#/' + langId + '/' + path);
+                if (!parsed || parsed.version !== version.id || parsed.lang !== langId || parsed.path !== path) {
+                    history.replaceState(null, '', '#/' + version.id + '/' + langId + '/' + path);
                 }
             })
             .catch(function (err) {
-                showError(T('docs.error') + metaUrl + ' (' + err.message + ')');
+                showError(T('docs.error') + docUrl(version, langId, path) + ' (' + err.message + ')');
                 if (tocBox) tocBox.innerHTML = '';
                 if (pagerBox) pagerBox.innerHTML = '';
             });
     }
 
     function route() {
-        if (!state.langs || !state.langs.length) return;
+        var list = versions();
+        if (!list.length) return;
         var parsed = parseHash();
-        var lang = parsed ? findLang(parsed.lang) : null;
+        var version = parsed ? findVersion(parsed.version) : null;
+        if (!version || !version.available) {
+            version = currentVersion();
+        }
+        if (!version || !version.available) return;
+        var lang = parsed ? parsed.lang : null;
+        if (!findLang(version, lang)) {
+            lang = defaultLangOf(version);
+        }
+        if (!lang) return;
         var path = parsed ? parsed.path : null;
-
-        if (!lang) {
-            lang = findLang(docLangOf(siteLang())) || state.langs[0];
-            var fd = firstDoc(lang.id);
+        var found = path ? findDoc(version, lang, path) : null;
+        if (!found) {
+            var fd = firstDoc(version, lang);
             if (!fd) return;
             path = fd.item.path;
         }
-
-        var found = findDoc(lang.id, path);
-        if (!found) {
-            var fd2 = firstDoc(lang.id);
-            if (!fd2) return;
-            path = fd2.item.path;
-        }
-
-        showDoc(lang.id, path, { fromRoute: true });
+        showDoc(version, lang, path);
     }
 
     function bind() {
         window.addEventListener('hashchange', function () {
             var parsed = parseHash();
             if (!parsed) return;
-            if (parsed.lang === state.lang && parsed.path === state.path) return;
+            if (parsed.version === state.version && parsed.lang === state.lang && parsed.path === state.path) return;
             route();
         });
 
         document.addEventListener('jbge:lang', function () {
-            if (!state.langs) return;
-            renderLangs();
+            if (!state.index) return;
+            var version = currentVersion();
+            if (!version) return;
+            renderVersions();
+            renderLangs(version);
             var target = docLangOf(siteLang());
-            if (target !== state.lang) switchDocLang(target);
+            if (target !== state.lang && findLang(version, target)) {
+                switchDocLang(target);
+            }
         });
 
         if (article) {
@@ -604,7 +724,7 @@
                 var target = resolveLink(href);
                 if (target) {
                     ev.preventDefault();
-                    setHash(target.lang, target.path);
+                    setHash(currentVersion().id, target.lang, target.path);
                 }
             });
         }
@@ -624,7 +744,7 @@
                 return res.json();
             })
             .then(function (index) {
-                state.langs = index.langs || [];
+                state.index = index;
                 bind();
                 route();
             })

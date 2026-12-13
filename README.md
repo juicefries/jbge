@@ -1,20 +1,23 @@
-[JBGE](https://jbge.cn)
-# JBGE - Java Block Game Engine
+# JBGE — Java Block Game Engine
 
-JBGE is a block game that's half game, half engine.
+Website of [JBGE](https://jbge.cn), served from the `gh-pages` branch and mapped to the `jbge.cn` domain via `CNAME`.
 
-It uses [LWJGL](https://www.lwjgl.org) as the base, and I plan to make a demo first.
+JBGE is a block game that is half game, half engine. It uses [LWJGL](https://www.lwjgl.org) as the base; the engine and its modules live in the main repository: [juicefries/jbge](https://github.com/juicefries/jbge).
 
-The core module of JBGE. [Core](/jbge-core)
+## Pages
 
-[Server](/jbge-server) The server-side module of JBGE.
+- `index.html` — landing page
+- `docs.html` — documentation reader with version and language pickers
+- `licenses.html` — dependencies and license texts
+- `mini_game/zjxn.html` — mini game
 
-[Client](/jbge-client) The client logic module of JBGE.
+## Documentation
 
-[Dci](/jbge-dci) The desktop implementation of JBGE's client.
+The docs reader does not keep its own copy of the current docs. It reads Markdown from the main repository (`juicefries/jbge`, branch `main`):
 
-So far, only the module loading API has been written,
-and it can't be used yet. Just sharing it casually.
+- current version: `docs/<lang>/api/mod/*.md`
+- archived `0.0.1`: `docs/<lang>/api/mod/0.0.1/*.md`, kept in this branch as a frozen snapshot
 
-For information about the API,
-please refer to the [documentation](/docs).
+The primary source is jsDelivr (`https://cdn.jsdelivr.net/gh/juicefries/jbge@main/docs`) with `raw.githubusercontent.com` as the fallback. The version, language and file index is `assets/docs-index.json`; update it when a new documentation version is published.
+
+`0.0.1` uses a version subdirectory; from `0.0.2` on, the docs directory only holds the current version.

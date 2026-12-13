@@ -331,6 +331,35 @@ a:hover { text-decoration: underline; }
     overflow-y: auto;
     background: var(--bg-soft);
 }
+.version-switch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 0 2px;
+}
+.version-switch label {
+    color: var(--dim);
+    font-size: 11px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.version-switch select {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    cursor: pointer;
+}
+.version-switch select:focus { outline: none; border-color: var(--accent); }
+.version-switch select:disabled { color: var(--dim); cursor: default; }
+
 .lang-switch {
     display: flex;
     border: 1px solid var(--border);
