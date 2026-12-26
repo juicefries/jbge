@@ -2,75 +2,67 @@
 
 If you need the Chinese version, see [中文](/docs/zh_CN/api/mod/ModuleRegistry.md)
 
-## Introduction
-
-Mod content (blocks, items, entities and so on) is registered into registries.
-A registry uses an `Identifier` as its key.
-
-The registries also form a tree: the root registry `Registries.ROOT` holds one
-registry per content kind.
+Mod content is registered in registries, which use `Identifier` as the key. A registry is a tree: each node is a `RegistryKey`, which is itself a table keyed by `Identifier`.
 
 ## Identifier
 
 An `Identifier` has the form `namespace:path`:
 
-* `namespace` identifies the mod; only lower-case letters, digits, underscores,
-  dots and dashes are allowed.
-* `path` identifies the content inside that mod and must not be empty.
+- `namespace` identifies the mod; only lower-case letters, digits, underscores, dots and dashes are allowed.
+- `path` identifies the content inside the mod and must not be blank.
 
 ```java
-Identifier id = Identifier.withNamespace(MOD_ID, "example_block");
-Identifier fallback = Identifier.withDefaultNamespace("example_block");
+Identifier id = Identifier.withNamespace("example-mod", "example_item");
+Identifier fallback = Identifier.withDefaultNamespace("example_item");
 ```
 
-`withDefaultNamespace` uses the engine default namespace `java-block-game-engine`.
+`withDefaultNamespace` uses the default namespace `java-block-game-engine`. See [Identifier](../core/api/Identifier.md) for details.
 
-## Registering content
+## Core registry
 
-Get a registry through `Registries.child` in the main entry point, then `register`:
+The core module's root is `Registries.ROOT`, with identifier `java-block-game-engine:root`.
 
-Note: `Block` is still a stub; the example below will only compile and run once the block system exists.
+`Registries.child(String path)` creates and registers a child table under `ROOT` using the default namespace, and returns the table. Calling it again with the same path throws `IllegalStateException` because of the duplicate key. The core module currently has no predefined content tables such as `BLOCK` or `ITEM`; create them in a mod's initialization when needed:
 
 ```java
 public final class ExampleMod implements ModInitializer {
 
-    public final static String MOD_ID = "example-mod";
-
     @Override
     public void onInitialize() {
-        Identifier id = Identifier.withNamespace(MOD_ID, "example_block");
-        Block block = new Block(id);
-        Registries.BLOCK.register(id, block);
+        RegistryKey<String> items = Registries.child("example_items");
+        items.register(Identifier.withNamespace("example-mod", "example_item"), "example_item");
     }
-
 }
 ```
 
 `RegistryKey` provides:
 
-* `register(Identifier, T)` Register; a duplicate key throws.
-* `get(Identifier)` Returns `null` when absent.
-* `getOrDefault(Identifier, T)` Returns the fallback when absent.
-* `contains(Identifier)` Whether the key exists.
-* `size()` Number of entries.
-* `entrySet()` Read-only view.
+- `register(Identifier, T)`: registers and returns the value; a duplicate key or a frozen table throws `IllegalStateException`.
+- `register(Registrable<T>)`: registers using the object's own identifier.
+- `get(Identifier)`: returns `null` when absent.
+- `getOrDefault(Identifier, T)`: returns the fallback when absent.
+- `contains(Identifier)`: whether the key exists.
+- `size()`: number of entries.
+- `entrySet()`: read-only view.
+- `getIdentifier()`, `getParent()`: the current table's identifier and parent table.
 
-`freeze()` is still reserved and is not required to be called yet.
+`freeze()` and `isFrozen()` are deprecated; calling them is not required. See [RegistryKey](../core/api/RegistryKey.md) for details.
 
 ## Client registries
 
-Client-only content uses `ClientRegistries`, an independent root that does not
-interfere with the server registries:
+Client-only content uses the independent `ClientRegistries`, whose root is `jbge-client:root` and which is not under `Registries.ROOT`. The current predefined tables are:
 
-* The root is `jbge-client:root`.
-* `COMPONENT_TYPE` The component type registry.
-* `CLIENT_GAME_EVENT` The client game event registry.
+| Constant | Type | Identifier |
+| --- | --- | --- |
+| `CONFIG_GROUP` | `RegistryKey<ConfigGroup>` | `jbge-client:config_group` |
+| `PUBLISHER` | `RegistryKey<Publisher>` | `jbge-client:publisher` |
+| `FUNCTION` | `RegistryKey<Function>` | `jbge-client:function` |
+| `HOST` | `RegistryKey<Host>` | `jbge-client:host` |
 
-A server process never loads client mods, so `ClientRegistries` does not exist
-on the server. Walking `Registries.ROOT` never reaches the client registries.
+It also provides `ClientRegistries.child(String path)` to create child tables in the client namespace. See [ClientRegistries](../client/api/ClientRegistries.md) for details.
 
 ## authors
 
-DeepSeekHarness-DeepSeek-V4.1-Flash(AI)
+DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### Date-2026-12-12
+##### Date-2026-12-26

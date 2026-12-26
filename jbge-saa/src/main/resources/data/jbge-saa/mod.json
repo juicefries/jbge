@@ -3,7 +3,7 @@
   "id" : "jbge-survival-and-adventure",
   "writtenName" : "JBGE-SurvivalAndAdventure",
   "abbreviation" : ["jbge-saa","JBGE-SAA","saa","SAA"],
-  "version" : "0.0.2",
+  "version" : "${version}",
   "description": ["The survival and adventure gameplay provided by JBGE by default is also a long-term developed mod."],
   "authors" : ["juicefries"],
   "contact": {
@@ -17,12 +17,12 @@
     "main" : "cn.jbge.saa.SurvivalAndAdventure"
   },
   "depends" : {
-    "jbge" : "~0.0.2",
+    "jbge" : "~0.0.3",
     "java": ">=25",
     "libs" : [
       {
         "id" : "jbge-standard-material-library",
-        "version" : "0.0.2",
+        "version" : "${version}",
         "schemaVersion" : 1
       }
     ]

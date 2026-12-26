@@ -3,7 +3,7 @@
   "id" : "jbge-client",
   "writtenName" : "JBGE-Client",
   "abbreviation" : ["jbge-client","client"],
-  "version" : "0.0.2",
+  "version" : "${version}",
   "description": ["JBGE's client-side mod, used to provide client-related resources."],
   "authors" : ["juicefries"],
   "contact": {
@@ -14,7 +14,7 @@
     "license" : "MIT"
   },
   "entrypoints" : {
-    "client" : "cn.jbge.client.JBGEClient"
+    "client" : "cn.jbge.client.Client"
   },
   "depends" : {
     "jbge" : "~0.0.2",

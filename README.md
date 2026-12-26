@@ -1,24 +1,18 @@
 [JBGE](https://jbge.cn)
 # JBGE - Java Block Game Engine
 
-JBGE is a block game that's half game, half engine. 
+It's just a game, and it incidentally supports mod functionality, 
+so it can barely be considered half an engine.
 
-It uses [LWJGL](https://www.lwjgl.org) as the base, and I plan to make a demo first.
+If you want to develop with this thing, 
+it’s better to just use those professional engines.
+This project is simply putting up a sheep's head to sell dog meat.
+I used to think about making an engine,
+but multi-platform adaptation was too troublesome,
+so I gave up. Now it’s just a game.
 
-[Core](/jbge-core) The core module of JBGE.
+You can check the document [documentation](/docs),
+but if you have the time, 
+you might as well look at other projects.
 
-[Server](/jbge-server) The server-side module of JBGE.
-
-[Client](/jbge-client) The client logic module of JBGE.
-
-[Dci](/jbge-dci) The desktop implementation of JBGE's client.
-
-So far, 
-only the mod loader and mod initialization have been completed.  
-
-Additionally, some of the previous planning has been deleted.
-
-For information about the API, 
-please refer to the [documentation](/docs).
-
-##### date-2026-12-13
+##### date-2026-12-22

@@ -2,138 +2,86 @@
 
 若需要英文版请见 [English](/docs/en_US/api/mod/ModuleIntroduction.md)
 
-## 简介
+本目录描述 0.0.3 的模组 API。`JBGE` 自身也以模组形式提供内容。
 
-该节用于描述`JBGE`本身的模组API。
+从 0.0.2 开始，模组按入口分侧：声明 `main` 入口的模组在服务端与客户端都会初始化，声明 `client` 入口的模组只在客户端初始化。一个模组可以同时声明两种入口。
 
-在实际运行中`JBGE`其本身的原生内容也属于模组，
-因为我觉得很有意思，所以干脆做成了模组形态。
+## 入口示例
 
-从 0.0.2 开始，模组按入口分侧：声明`main`入口的模组在服务端与客户端都会初始化，
-声明`client`入口的模组只在客户端初始化。一个模组可以同时声明两个入口。
+用于让加载器能够找到并加载模组。
 
-## 入口示范
+### Java 侧
 
-用于让程序能够在运行时找到并加载的基础示范。
+入口类需要实现对应接口，供加载器反射加载。
 
-若需要图标显示可以在`assets/you_mod/`位置放置一张`icon.png`即可
+- 非抽象类，不是接口。
+- 提供公开无参构造。
+- 可见性为 `public`。
+- 在 JPMS 下可正常访问。
 
-### java侧
+主入口实现 `ModInitializer`：
 
-通过实现接口,用来让程序反射加载。
-
-实现类名称不限，但通常建议使用模组全名来写。
-
-加载时对类的需求如下：
-
-* 非抽象类
-* 非接口
-* 需要无参构造
-* 可见性为`public`
-* 在`JPMS`的情况下正常访问
-
-建议直接写普通类就行。
-
-主入口实现`ModInitializer`：
-
-````java
+```java
 package org.example;
 
 import cn.jbge.api.ModInitializer;
 
 public final class ExampleMod implements ModInitializer {
 
-    // 模组ID 留个常量就行
-    public final static String MOD_ID = "example-mod";
-
-    public ExampleMod() {
-
-    }
-
     @Override
     public void onInitialize() {
-        // 模组的入口 初始化方法
+        // 模组的初始化入口
     }
-
 }
-````
+```
 
-客户端入口实现`ClientModInitializer`，只会在客户端调用：
+客户端入口实现 `ClientModInitializer`，只会在客户端执行：
 
-````java
+```java
 package org.example;
 
 import cn.jbge.api.ClientModInitializer;
 
 public final class ExampleClientMod implements ClientModInitializer {
 
-    public ExampleClientMod() {
-
-    }
-
     @Override
     public void onInitialize() {
-        // 客户端入口 初始化方法
+        // 客户端初始化入口
     }
-
 }
-````
+```
 
-### json侧
+### JSON 侧
 
-用于让程序能够找到并加载，基本上就是在这里指定入口类的位置进行加载。
+模组描述文件为 `data/<目录>/mod.json`。内置模组由加载器通过 `AssetsManager` 扫描并读取；外部模组放在 `<home>/mods/*.jar`，加载器扫描 jar 内的 `data/<目录>/mod.json`。`id` 取自 JSON，和目录名无关。
 
-文件需要放置到`data/you_mod/`的位置，名称固定为`mod.json`。
+默认加载器当前读取的字段：
 
-参数:
+- `id`：模组 ID，必填；重复会导致加载失败。
+- `version`：版本字符串，可省略，默认为空字符串。
+- `entrypoints`：入口点，`main` 和 `client` 各可以是字符串或字符串数组。
+- `depends.libs[].id`：依赖的模组 ID 列表。
 
-* `schemaVersion` 模式版本。
-* `id` 模组ID，需要与运行时一致，用于归属。
-* `writtenName` 书面名，基本就是配置中的模组称号。
-* `abbreviation` 简称
-* `version` 版本
-* `description` 描述，至少要有一行描述，
-换行可以增加一个原始用于避免写超长内容`\n`也行。
-* `authors` 作者，可以写多个
-* `contact` 联系，`homepage`写主页，`sources`源代码。
-* `licenses` 许可证，指定多个许可证。
-* `license` 许可，在只指定了一个时默认覆盖模组所有地方,
-例如`license-assets`为资产许可，一次类推。
-* `entrypoints` 入口点，`main`指向主初始化器，`client`指向客户端初始化器，
-两者都可以是字符串或字符串数组。
-* `depends` 依赖，其中`jbge`与`java`为保留键，分别指引擎版本与`JDK`版本（`~all`表示支持所有版本），与模组无关（引擎模组的 ID 是`java-block-game-engine`）；模组之间的依赖写在`libs`中，见[模组依赖](/docs/zh_CN/api/mod/0.0.2/ModuleDependency.md)。
+`writtenName`、`authors`、`licenses` 等描述性字段当前不被默认加载器读取。
 
-````json
+```json
 {
-  "schemaVersion" : 1,
-  "id" : "example-mod",
-  "writtenName" : "ExampleMod",
-  "abbreviation" : ["example","Example"],
-  "version" : "0.0.2",
-  "description": ["This is a line of description."],
-  "authors" : ["you"],
-  "contact": {
-    "homepage": "https://example.org/",
-    "sources": "https://example.org/"
+  "id": "example-mod",
+  "version": "0.0.3",
+  "entrypoints": {
+    "main": "org.example.ExampleMod",
+    "client": ["org.example.ExampleClientMod"]
   },
-  "licenses" : {
-    "license" : "MIT"
-  },
-  "entrypoints" : {
-    "main" : "org.example.ExampleMod",
-    "client" : ["org.example.ExampleClientMod"]
-  },
-  "depends" : {
-    "jbge" : "~all",
-    "java": ">=25"
+  "depends": {
+    "libs": []
   }
 }
-````
+```
 
-入口点的执行时机与规则见[模组入口点](/docs/zh_CN/api/mod/0.0.2/ModuleEntrypoints.md)。
+入口点的执行规则见[模组入口点](ModuleEntrypoints.md)，依赖写法见[模组依赖](ModuleDependency.md)。
 
 ## 作者
 
-DeepSeekHarness-DeepSeek-V4.1-Flash(AI)
+DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### 日期-2026-12-12
+##### 日期-2026-12-26

@@ -91,6 +91,11 @@ public final class RegistryKey<T> {
         return value;
     }
 
+    public T register(Registrable<T> val) {
+        Objects.requireNonNull(val, "val");
+        return register(val.getIdentifier(), val.quote());
+    }
+
     /** 取，取不到返回 {@code null}。 */
     public T get(Identifier key) {
         return entries.get(key);
