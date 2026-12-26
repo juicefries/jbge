@@ -5,9 +5,152 @@
   "fallback": "https://raw.githubusercontent.com/juicefries/jbge/main/docs",
   "versions": [
     {
+      "id": "0.0.3",
+      "label": "0.0.3",
+      "available": true,
+      "langs": [
+        {
+          "id": "zh_CN",
+          "label": "中文",
+          "groups": [
+            {
+              "title": "模组系统",
+              "items": [
+                { "title": "模组简介", "path": "api/mod/ModuleIntroduction.md" },
+                { "title": "模组入口点", "path": "api/mod/ModuleEntrypoints.md" },
+                { "title": "模组依赖", "path": "api/mod/ModuleDependency.md" },
+                { "title": "模组注册表", "path": "api/mod/ModuleRegistry.md" },
+                { "title": "模组加载器", "path": "api/mod/ModuleLoader.md" }
+              ]
+            },
+            {
+              "title": "核心 · api",
+              "items": [
+                { "title": "Identifier", "path": "api/core/api/Identifier.md" },
+                { "title": "RegistryKey", "path": "api/core/api/RegistryKey.md" },
+                { "title": "Registries", "path": "api/core/api/Registries.md" },
+                { "title": "Registrable", "path": "api/core/api/Registrable.md" },
+                { "title": "ColorRGBA", "path": "api/core/api/ColorRGBA.md" },
+                { "title": "ModInitializer", "path": "api/core/api/ModInitializer.md" },
+                { "title": "ClientModInitializer", "path": "api/core/api/ClientModInitializer.md" },
+                { "title": "ModLoader", "path": "api/core/api/ModLoader.md" },
+                { "title": "ModInfo", "path": "api/core/api/ModInfo.md" },
+                { "title": "ModEntry", "path": "api/core/api/ModEntry.md" }
+              ]
+            },
+            {
+              "title": "核心 · asset",
+              "items": [
+                { "title": "AssetsManager", "path": "api/core/asset/AssetsManager.md" }
+              ]
+            },
+            {
+              "title": "客户端 · api",
+              "items": [
+                { "title": "Client", "path": "api/client/Client.md" },
+                { "title": "ConfigGroup", "path": "api/client/api/ConfigGroup.md" },
+                { "title": "ConfigBlock", "path": "api/client/api/ConfigBlock.md" },
+                { "title": "ConfigValue", "path": "api/client/api/ConfigValue.md" },
+                { "title": "ClientRegistries", "path": "api/client/api/ClientRegistries.md" },
+                { "title": "Function", "path": "api/client/api/Function.md" },
+                { "title": "Host", "path": "api/client/api/Host.md" },
+                { "title": "Lockable", "path": "api/client/api/Lockable.md" }
+              ]
+            },
+            {
+              "title": "客户端 · event",
+              "items": [
+                { "title": "Publisher", "path": "api/client/event/Publisher.md" },
+                { "title": "Subscriber", "path": "api/client/event/Subscriber.md" },
+                { "title": "ClientEvent", "path": "api/client/event/ClientEvent.md" },
+                { "title": "Publishers", "path": "api/client/event/Publishers.md" }
+              ]
+            },
+            {
+              "title": "客户端 · launcher",
+              "items": [
+                { "title": "WindowHost", "path": "api/client/launcher/WindowHost.md" },
+                { "title": "RuntimeContext", "path": "api/client/launcher/RuntimeContext.md" },
+                { "title": "DesktopAssetsManager", "path": "api/client/launcher/DesktopAssetsManager.md" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en_US",
+          "label": "English",
+          "groups": [
+            {
+              "title": "Mod System",
+              "items": [
+                { "title": "Module Introduction", "path": "api/mod/ModuleIntroduction.md" },
+                { "title": "Module Entrypoints", "path": "api/mod/ModuleEntrypoints.md" },
+                { "title": "Module Dependency", "path": "api/mod/ModuleDependency.md" },
+                { "title": "Module Registry", "path": "api/mod/ModuleRegistry.md" },
+                { "title": "Module Loader", "path": "api/mod/ModuleLoader.md" }
+              ]
+            },
+            {
+              "title": "Core · api",
+              "items": [
+                { "title": "Identifier", "path": "api/core/api/Identifier.md" },
+                { "title": "RegistryKey", "path": "api/core/api/RegistryKey.md" },
+                { "title": "Registries", "path": "api/core/api/Registries.md" },
+                { "title": "Registrable", "path": "api/core/api/Registrable.md" },
+                { "title": "ColorRGBA", "path": "api/core/api/ColorRGBA.md" },
+                { "title": "ModInitializer", "path": "api/core/api/ModInitializer.md" },
+                { "title": "ClientModInitializer", "path": "api/core/api/ClientModInitializer.md" },
+                { "title": "ModLoader", "path": "api/core/api/ModLoader.md" },
+                { "title": "ModInfo", "path": "api/core/api/ModInfo.md" },
+                { "title": "ModEntry", "path": "api/core/api/ModEntry.md" }
+              ]
+            },
+            {
+              "title": "Core · asset",
+              "items": [
+                { "title": "AssetsManager", "path": "api/core/asset/AssetsManager.md" }
+              ]
+            },
+            {
+              "title": "Client · api",
+              "items": [
+                { "title": "Client", "path": "api/client/Client.md" },
+                { "title": "ConfigGroup", "path": "api/client/api/ConfigGroup.md" },
+                { "title": "ConfigBlock", "path": "api/client/api/ConfigBlock.md" },
+                { "title": "ConfigValue", "path": "api/client/api/ConfigValue.md" },
+                { "title": "ClientRegistries", "path": "api/client/api/ClientRegistries.md" },
+                { "title": "Function", "path": "api/client/api/Function.md" },
+                { "title": "Host", "path": "api/client/api/Host.md" },
+                { "title": "Lockable", "path": "api/client/api/Lockable.md" }
+              ]
+            },
+            {
+              "title": "Client · event",
+              "items": [
+                { "title": "Publisher", "path": "api/client/event/Publisher.md" },
+                { "title": "Subscriber", "path": "api/client/event/Subscriber.md" },
+                { "title": "ClientEvent", "path": "api/client/event/ClientEvent.md" },
+                { "title": "Publishers", "path": "api/client/event/Publishers.md" }
+              ]
+            },
+            {
+              "title": "Client · launcher",
+              "items": [
+                { "title": "WindowHost", "path": "api/client/launcher/WindowHost.md" },
+                { "title": "RuntimeContext", "path": "api/client/launcher/RuntimeContext.md" },
+                { "title": "DesktopAssetsManager", "path": "api/client/launcher/DesktopAssetsManager.md" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "0.0.2",
       "label": "0.0.2",
       "available": true,
+      "source": "https://cdn.jsdelivr.net/gh/juicefries/jbge@V0.0.2/docs",
+      "fallback": "https://raw.githubusercontent.com/juicefries/jbge/V0.0.2/docs",
       "langs": [
         {
           "id": "zh_CN",

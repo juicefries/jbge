@@ -30,7 +30,9 @@
         return String(s)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     function escAttr(s) {
@@ -339,6 +341,19 @@
     var metaBox = document.getElementById('doc-meta');
 
     var state = { index: null, version: null, lang: null, path: null };
+    var treeState = {};
+    var docCache = {};
+    var searchIndexCache = {};
+    var searchIndexLoading = {};
+    var releasesCache = null;
+    var downloadBusy = false;
+    var MAX_SEARCH_LENGTH = 120;
+    var searchBox = document.getElementById('doc-search-box');
+    var searchInput = document.getElementById('doc-search');
+    var searchClear = document.getElementById('doc-search-clear');
+    var searchResults = document.getElementById('doc-search-results');
+    var downloadBtn = document.getElementById('doc-download');
+    var downloadStatus = document.getElementById('doc-download-status');
 
     function versions() {
         return (state.index && state.index.versions) || [];
@@ -460,6 +475,365 @@
         });
     }
 
+    function docCacheKey(version, langId, path) {
+        return version.id + '|' + langId + '|' + path;
+    }
+
+    function loadDocCached(version, langId, path) {
+        var key = docCacheKey(version, langId, path);
+        if (Object.prototype.hasOwnProperty.call(docCache, key)) {
+            return Promise.resolve(docCache[key]);
+        }
+        return loadDoc(version, langId, path).then(function (text) {
+            docCache[key] = text;
+            return text;
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Full-text search                                                    */
+    /* ------------------------------------------------------------------ */
+
+    function plainTextFromMarkdown(src) {
+        var lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+        var out = [];
+        var inFence = false;
+        lines.forEach(function (line) {
+            if (/^ {0,3}(`{3,}|~{3,})/.test(line)) {
+                inFence = !inFence;
+                return;
+            }
+            if (!inFence) {
+                if (/^ {0,3}#{1,6}\s+/.test(line)) line = line.replace(/^ {0,3}#{1,6}\s+/, '');
+                if (/^ {0,3}>\s?/.test(line)) line = line.replace(/^ {0,3}>\s?/, '');
+                if (line.indexOf('|') >= 0 && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(line) && line.indexOf('-') >= 0) return;
+            }
+            out.push(line);
+        });
+        var text = out.join(' ');
+        text = text.replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1');
+        text = text.replace(/\[([^\]]*)\]\([^)]+\)/g, '$1');
+        text = text.replace(/`([^`]+)`/g, '$1');
+        text = text.replace(/\*\*([^*]+)\*\*/g, '$1');
+        text = text.replace(/__([^_]+)__/g, '$1');
+        text = text.replace(/<[^>]+>/g, ' ');
+        text = text.replace(/\|/g, ' ');
+        return text.replace(/\s+/g, ' ').trim();
+    }
+
+    function buildSearchEntry(doc, text) {
+        var content = plainTextFromMarkdown(text);
+        return {
+            path: doc.item.path,
+            title: doc.item.title,
+            group: doc.group.title,
+            content: content,
+            lowerTitle: doc.item.title.toLowerCase(),
+            lowerGroup: doc.group.title.toLowerCase(),
+            lowerPath: doc.item.path.toLowerCase(),
+            lowerContent: content.toLowerCase()
+        };
+    }
+
+    function loadSearchIndex(version, langId) {
+        var key = version.id + '|' + langId;
+        if (searchIndexCache[key]) return Promise.resolve(searchIndexCache[key]);
+        if (searchIndexLoading[key]) return searchIndexLoading[key];
+        var docs = flatDocs(version, langId);
+        var entries = new Array(docs.length);
+        var cursor = 0;
+        function worker() {
+            if (cursor >= docs.length) return Promise.resolve();
+            var idx = cursor;
+            cursor += 1;
+            return loadDocCached(version, langId, docs[idx].item.path)
+                .then(function (text) {
+                    entries[idx] = buildSearchEntry(docs[idx], text);
+                })
+                .catch(function () {
+                    entries[idx] = buildSearchEntry(docs[idx], '');
+                })
+                .then(worker);
+        }
+        var workers = [];
+        var count = Math.min(6, docs.length);
+        for (var i = 0; i < count; i += 1) workers.push(worker());
+        searchIndexLoading[key] = Promise.all(workers).then(function () {
+            var index = entries.filter(function (entry) { return !!entry; });
+            searchIndexCache[key] = index;
+            delete searchIndexLoading[key];
+            return index;
+        }, function (err) {
+            delete searchIndexLoading[key];
+            throw err;
+        });
+        return searchIndexLoading[key];
+    }
+
+    function searchDocs(index, rawQuery) {
+        var tokens = rawQuery.toLowerCase().split(/\s+/).filter(function (t) { return t.length > 0; });
+        if (!tokens.length) return [];
+        var out = [];
+        index.forEach(function (item) {
+            var hay = item.lowerTitle + ' ' + item.lowerGroup + ' ' + item.lowerPath + ' ' + item.lowerContent;
+            var ok = true;
+            for (var i = 0; i < tokens.length; i += 1) {
+                if (hay.indexOf(tokens[i]) < 0) { ok = false; break; }
+            }
+            if (!ok) return;
+            var score = 0;
+            tokens.forEach(function (t) {
+                if (item.lowerTitle === t) score += 100;
+                else if (item.lowerTitle.indexOf(t) === 0) score += 60;
+                else if (item.lowerTitle.indexOf(t) >= 0) score += 40;
+                if (item.lowerGroup.indexOf(t) >= 0) score += 8;
+                if (item.lowerPath.indexOf(t) >= 0) score += 15;
+                if (item.lowerContent.indexOf(t) >= 0) score += 5;
+            });
+            out.push({ item: item, score: score });
+        });
+        out.sort(function (a, b) {
+            return b.score - a.score || a.item.title.localeCompare(b.item.title);
+        });
+        return out.map(function (x) { return x.item; });
+    }
+
+    function firstMatchPos(lower, tokens) {
+        var pos = -1;
+        tokens.forEach(function (t) {
+            var p = lower.indexOf(t);
+            if (p >= 0 && (pos < 0 || p < pos)) pos = p;
+        });
+        return pos;
+    }
+
+    function snippetAround(item, tokens) {
+        var text = item.content;
+        if (!text) return item.path;
+        var pos = firstMatchPos(item.lowerContent, tokens);
+        var start = 0;
+        var end = Math.min(text.length, 120);
+        if (pos >= 0) {
+            start = Math.max(0, pos - 36);
+            end = Math.min(text.length, pos + 96);
+            if (start > 0 && /[\uDC00-\uDFFF]/.test(text.charAt(start))) start -= 1;
+            if (end < text.length && /[\uD800-\uDBFF]/.test(text.charAt(end - 1))) end += 1;
+        }
+        return (start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : '');
+    }
+
+    function highlightTokens(text, tokens) {
+        var lower = String(text).toLowerCase();
+        var ranges = [];
+        tokens.forEach(function (t) {
+            if (!t) return;
+            var from = 0;
+            var p = lower.indexOf(t, from);
+            while (p >= 0) {
+                ranges.push([p, p + t.length]);
+                from = p + t.length;
+                p = lower.indexOf(t, from);
+            }
+        });
+        ranges.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
+        var merged = [];
+        ranges.forEach(function (r) {
+            var last = merged[merged.length - 1];
+            if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]);
+            else merged.push([r[0], r[1]]);
+        });
+        var html = '';
+        var pos = 0;
+        merged.forEach(function (r) {
+            html += esc(text.slice(pos, r[0])) + '<mark>' + esc(text.slice(r[0], r[1])) + '</mark>';
+            pos = r[1];
+        });
+        return html + esc(text.slice(pos));
+    }
+
+    function updateSearchTools() {
+        if (searchBox) searchBox.classList.toggle('has-value', !!(searchInput && searchInput.value.length));
+    }
+
+    function sanitizeSearchQuery(value) {
+        var s = String(value == null ? '' : value)
+            .replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ')
+            .replace(/[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        if (s.length > MAX_SEARCH_LENGTH) {
+            s = s.slice(0, MAX_SEARCH_LENGTH);
+            if (/[\uD800-\uDBFF]$/.test(s)) s = s.slice(0, -1);
+            s = s.trim();
+        }
+        return s;
+    }
+
+    function renderSearchResults() {
+        if (!searchInput || !searchResults) return;
+        updateSearchTools();
+        var query = sanitizeSearchQuery(searchInput.value);
+        if (!query) {
+            searchResults.hidden = true;
+            searchResults.innerHTML = '';
+            searchResults.removeAttribute('data-pending');
+            if (sidebarNav) sidebarNav.hidden = false;
+            return;
+        }
+        var version = currentVersion();
+        if (!version) return;
+        var langId = state.lang || defaultLangOf(version);
+        if (!langId) return;
+        if (sidebarNav) sidebarNav.hidden = true;
+        searchResults.hidden = false;
+        var tokens = query.toLowerCase().split(/\s+/).filter(function (t) { return t.length > 0; });
+        if (!tokens.length) return;
+        var key = version.id + '|' + langId;
+        if (!searchIndexCache[key]) {
+            var reqKey = key + '|' + query;
+            searchResults.setAttribute('data-pending', reqKey);
+            searchResults.innerHTML = '<div class="search-status">' + esc(T('docs.search.loading')) + '</div>';
+            loadSearchIndex(version, langId).then(function () {
+                var curKey = (state.version || '') + '|' + (state.lang || '');
+                if (curKey === key) renderSearchResults();
+            }, function () {
+                if (searchResults.getAttribute('data-pending') === reqKey) {
+                    searchResults.innerHTML = '<div class="search-empty">' + esc(T('docs.search.empty')) + '</div>';
+                }
+            });
+            return;
+        }
+        searchResults.removeAttribute('data-pending');
+        var found = searchDocs(searchIndexCache[key], query);
+        if (!found.length) {
+            searchResults.innerHTML = '<div class="search-empty">' + esc(T('docs.search.empty')) + '</div>';
+            return;
+        }
+        var html = '<div class="search-status">' + esc(T('docs.search.count').replace('{n}', String(found.length))) + '</div>';
+        found.forEach(function (item) {
+            var active = item.path === state.path ? ' active' : '';
+            html += '<a class="search-result' + active + '" href="#/' + escAttr(version.id) + '/' + escAttr(langId) + '/' + escAttr(item.path) + '">' +
+                '<span class="search-result-title">' + highlightTokens(item.title, tokens) + '</span>' +
+                '<span class="search-result-group">' + highlightTokens(item.group, tokens) + ' · ' + highlightTokens(item.path, tokens) + '</span>' +
+                '<span class="search-result-snippet">' + highlightTokens(snippetAround(item, tokens), tokens) + '</span>' +
+                '</a>';
+        });
+        searchResults.innerHTML = html;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Documentation package download (GitHub Releases)                    */
+    /* ------------------------------------------------------------------ */
+
+    function releaseMatchesVersion(value, version) {
+        var s = String(value || '').trim().toLowerCase();
+        s = s.replace(/^v(?=\d)/, '');
+        s = s.replace(/[\s._-]*(?:docs?|documentation)$/, '');
+        return s === String(version || '').trim().toLowerCase();
+    }
+
+    function pickDocsAsset(release, version) {
+        var assets = (release && release.assets) || [];
+        var zips = assets.filter(function (a) {
+            return a && /\.zip$/i.test(String(a.name || '')) && a.browser_download_url;
+        });
+        if (!zips.length) return null;
+        var docsZips = zips.filter(function (a) { return /docs?/i.test(String(a.name || '')); });
+        var pool = docsZips.length ? docsZips : zips;
+        var v = String(version || '').toLowerCase();
+        var exactName = 'jbge-docs-' + v + '.zip';
+        for (var i = 0; i < pool.length; i += 1) {
+            if (String(pool[i].name || '').toLowerCase() === exactName) return pool[i];
+        }
+        for (var k = 0; k < pool.length; k += 1) {
+            var nm = String(pool[k].name || '').toLowerCase();
+            if (nm.indexOf(v) >= 0 && nm.indexOf('docs') >= 0) return pool[k];
+        }
+        return pool[0];
+    }
+
+    function findDocsPackage(releases, version) {
+        var best = null;
+        (releases || []).forEach(function (rel) {
+            if (!rel || rel.draft) return;
+            var tag = String(rel.tag_name || '');
+            var name = String(rel.name || '');
+            var tagHit = releaseMatchesVersion(tag, version);
+            var nameHit = releaseMatchesVersion(name, version);
+            if (!tagHit && !nameHit) return;
+            var asset = pickDocsAsset(rel, version);
+            if (!asset) return;
+            if (!/docs?/i.test(tag) && !/docs?/i.test(name) && !/docs?/i.test(String(asset.name || ''))) return;
+            var score = 0;
+            if (tagHit) score += 2;
+            if (nameHit) score += 2;
+            if (/docs?/i.test(tag)) score += 2;
+            if (/docs?/i.test(name)) score += 2;
+            if (/docs?/i.test(String(asset.name || ''))) score += 4;
+            if (String(asset.name || '').toLowerCase().indexOf(String(version).toLowerCase()) >= 0) score += 2;
+            if (!best || score > best.score) best = { release: rel, asset: asset, score: score };
+        });
+        return best;
+    }
+
+    function setDownloadStatus(kind, text) {
+        if (!downloadStatus) return;
+        downloadStatus.className = 'doc-download-status' + (kind ? ' ' + kind : '');
+        downloadStatus.textContent = text || '';
+    }
+
+    function startDocsDownload() {
+        if (downloadBusy || !downloadBtn) return;
+        var version = currentVersion();
+        if (!version) return;
+        downloadBusy = true;
+        downloadBtn.disabled = true;
+        downloadBtn.setAttribute('aria-busy', 'true');
+        setDownloadStatus('', T('docs.download.loading'));
+        var request = releasesCache ? Promise.resolve(releasesCache) : fetch('https://api.github.com/repos/juicefries/jbge/releases?per_page=100', {
+            headers: { 'Accept': 'application/vnd.github+json' },
+            cache: 'no-cache'
+        }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        }).then(function (list) {
+            if (!Array.isArray(list)) throw new Error('bad response');
+            releasesCache = list;
+            return list;
+        });
+        request.then(function (list) {
+            var hit = findDocsPackage(list, version.id);
+            if (!hit) {
+                setDownloadStatus('error', T('docs.download.notFound').replace('{version}', version.id));
+                return;
+            }
+            var asset = hit.asset;
+            var a = document.createElement('a');
+            a.href = asset.browser_download_url;
+            a.download = asset.name || '';
+            a.rel = 'noopener';
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setDownloadStatus('ok', T('docs.download.started').replace('{name}', asset.name || ''));
+        }).catch(function (err) {
+            if (!downloadStatus) return;
+            downloadStatus.className = 'doc-download-status error';
+            downloadStatus.textContent = T('docs.download.error') + ((err && err.message) ? err.message : '');
+            var link = document.createElement('a');
+            link.href = 'https://github.com/juicefries/jbge/releases';
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = T('docs.download.manual');
+            downloadStatus.appendChild(link);
+        }).then(function () {
+            downloadBusy = false;
+            downloadBtn.disabled = false;
+            downloadBtn.removeAttribute('aria-busy');
+        });
+    }
+
     function parseHash() {
         var raw = location.hash.replace(/^#\/?/, '');
         if (!raw) return null;
@@ -522,15 +896,39 @@
         if (!sidebarNav) return;
         var lang = findLang(version, langId);
         if (!lang) { sidebarNav.innerHTML = ''; return; }
+        var activeGroup = -1;
+        lang.groups.forEach(function (g, gi) {
+            g.items.forEach(function (it) {
+                if (it.path === state.path) activeGroup = gi;
+            });
+        });
+        var key = version.id + '|' + langId;
+        var bucket = treeState[key];
+        if (!bucket) {
+            bucket = { open: {}, activeGroup: activeGroup };
+            if (activeGroup >= 0) bucket.open[activeGroup] = true;
+            treeState[key] = bucket;
+        }
+        if (activeGroup >= 0 && activeGroup !== bucket.activeGroup) {
+            bucket.open[activeGroup] = true;
+            bucket.activeGroup = activeGroup;
+        }
         var html = '';
-        lang.groups.forEach(function (g) {
-            html += '<div class="tree-group"><div class="tree-group-title">' + esc(g.title) + '</div>';
+        lang.groups.forEach(function (g, gi) {
+            var open = !!bucket.open[gi];
+            html += '<div class="tree-group' + (open ? ' open' : '') + '">';
+            html += '<button type="button" class="tree-group-title" data-group="' + gi + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+                '<span class="tree-caret" aria-hidden="true">▸</span>' +
+                '<span class="tree-group-name">' + esc(g.title) + '</span>' +
+                '<span class="tree-count">' + g.items.length + '</span>' +
+                '</button>';
+            html += '<div class="tree-items"' + (open ? '' : ' hidden') + '>';
             g.items.forEach(function (it) {
                 var active = (it.path === state.path) ? ' active' : '';
                 html += '<a class="tree-item' + active + '" href="#/' + escAttr(version.id) + '/' +
                     escAttr(langId) + '/' + escAttr(it.path) + '">' + esc(it.title) + '</a>';
             });
-            html += '</div>';
+            html += '</div></div>';
         });
         sidebarNav.innerHTML = html;
     }
@@ -636,6 +1034,7 @@
         renderVersions();
         renderLangs(version);
         renderTree(version, langId);
+        renderSearchResults();
 
         if (metaBox) {
             metaBox.innerHTML =
@@ -650,7 +1049,7 @@
             article.innerHTML = '<div class="doc-loading">' + esc(T('docs.loading')) + '</div>';
         }
 
-        loadDoc(version, langId, path)
+        loadDocCached(version, langId, path)
             .then(function (text) {
                 var found = findDoc(version, langId, path);
                 if (article) {
@@ -731,6 +1130,51 @@
                     setHash(currentVersion().id, target.lang, target.path);
                 }
             });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function () { renderSearchResults(); });
+            searchInput.addEventListener('change', function () {
+                var cleaned = sanitizeSearchQuery(searchInput.value);
+                if (searchInput.value !== cleaned) {
+                    searchInput.value = cleaned;
+                    renderSearchResults();
+                }
+            });
+            searchInput.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape') {
+                    searchInput.value = '';
+                    renderSearchResults();
+                } else if (ev.key === 'Enter' && searchResults) {
+                    var first = searchResults.querySelector('a.search-result');
+                    if (first) { ev.preventDefault(); first.click(); }
+                }
+            });
+        }
+        if (searchClear && searchInput) {
+            searchClear.addEventListener('click', function () {
+                searchInput.value = '';
+                renderSearchResults();
+                searchInput.focus();
+            });
+        }
+        if (sidebarNav) {
+            sidebarNav.addEventListener('click', function (ev) {
+                var btn = ev.target.closest ? ev.target.closest('.tree-group-title') : null;
+                if (!btn) return;
+                var idx = parseInt(btn.getAttribute('data-group'), 10);
+                if (isNaN(idx)) return;
+                var version = currentVersion();
+                var langId = state.lang;
+                if (!version || !langId) return;
+                var bucket = treeState[version.id + '|' + langId];
+                if (!bucket) return;
+                bucket.open[idx] = !bucket.open[idx];
+                renderTree(version, langId);
+            });
+        }
+        if (downloadBtn) {
+            downloadBtn.addEventListener('click', function () { startDocsDownload(); });
         }
 
         var menuBtn = document.getElementById('menu-btn');

@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title data-i18n="title.home">JBGE · Java Block Game Engine</title>
-    <meta name="description" content="JBGE 是一个 Java 方块游戏引擎：模组优先，四层拆分，LWJGL 打底。">
+    <meta name="description" content="JBGE 是一个个人兴趣项目：Java 方块游戏，顺带支持模组，勉强算半个引擎。更新不定，不建议使用。">
     <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="assets/site.css?v=20261213">
-<script src="assets/i18n.js?v=20261213"></script>
+<link rel="stylesheet" href="assets/site.css?v=2026122621">
+<script src="assets/i18n.js?v=2026122621"></script>
 </head>
 <body>
 
@@ -22,7 +22,6 @@
             <a href="docs.html" data-i18n="nav.docs">文档</a>
             <a href="licenses.html" data-i18n="nav.licenses">许可证</a>
             <a class="ext hide-sm" href="https://github.com/juicefries/jbge" target="_blank" rel="noopener" data-i18n="nav.github">GitHub</a>
-            <a class="hide-sm" href="mini_game/zjxn.html" data-i18n="nav.mini">小游戏</a>
         </nav>
         <div class="lang-toggle">
             <button type="button" data-set-lang="zh">中文</button>
@@ -35,30 +34,26 @@
     <section class="hero">
         <div class="container hero-grid">
             <div>
-                <div class="kicker" data-i18n-html="hero.kicker"><b>0.0.2</b> · 早期版本</div>
+                <div class="kicker" data-i18n-html="hero.kicker"><b>0.0.3</b> · 桌面端</div>
                 <h1>JBGE</h1>
-                <p class="tagline" data-i18n="hero.tagline">半个游戏，半个引擎。</p>
+                <p class="tagline" data-i18n="hero.tagline">兴趣项目，更新随缘，不建议使用。</p>
                 <p class="lead" data-i18n="hero.lead">
-                    JBGE 是个 Java 方块游戏引擎，现在还很早期。模组是它的核心，core / server / client / dci
-                    四层拆开写，LWJGL 打底。目标很简单——先做出一个能玩的 demo。
+                    名字叫 Java 方块游戏引擎，但现在它基本上就是个游戏。当前主要做桌面端，模组功能也只是勉强算半个引擎。这是个人兴趣项目，更新不定；真想做东西，建议去看别的成熟项目，别把时间花在这儿。
                 </p>
                 <div class="hero-actions">
                     <a class="btn btn-primary" href="docs.html" data-i18n="hero.docs">读文档</a>
                     <a class="btn" href="https://github.com/juicefries/jbge" target="_blank" rel="noopener" data-i18n="hero.github">看源码</a>
-                    <a class="btn btn-ghost" href="mini_game/zjxn.html" data-i18n="hero.mini">小游戏</a>
                 </div>
             </div>
             <div class="hero-visual">
                 <div class="window-card">
-                    <div class="window-bar"><i></i><i></i><i></i><span>jbge-dci · main.log</span></div>
+                    <div class="window-bar"><i></i><i></i><i></i><span>jbge-client · 0.0.3</span></div>
                     <div class="window-body">
-                        <div><span class="ln">[23:38:36.443]</span> <span class="tag">[main/INFO]</span> <span class="muted">DesktopModLoader</span> - Loaded <span class="ok">4</span> mod(s):</div>
-                        <div>&nbsp;&nbsp; - <span class="str">java-block-game-engine</span>@0.0.2</div>
-                        <div>&nbsp;&nbsp; - <span class="str">jbge-client</span>@0.0.2</div>
-                        <div>&nbsp;&nbsp; - <span class="str">jbge-standard-material-library</span>@0.0.2</div>
-                        <div>&nbsp;&nbsp; - <span class="str">jbge-survival-and-adventure</span>@0.0.2</div>
-                        <div><span class="ln">[23:38:36.454]</span> <span class="tag">[main/INFO]</span> <span class="muted">DesktopClientBootstrap</span> - Mod loading finished, <span class="ok">4</span> mod(s) initialized.</div>
-                        <div><span class="ln">[23:38:39.692]</span> <span class="tag">[main/INFO]</span> <span class="muted">DesktopClientEntrance</span> - Run finished, program exited.</div>
+                        <div><span class="ln">[main/INFO]</span> <span class="muted">DesktopModLoader</span> - Discovered <span class="ok">2</span> mod(s):</div>
+                        <div>&nbsp;&nbsp; - <span class="str">java-block-game-engine</span>@0.0.3</div>
+                        <div>&nbsp;&nbsp; - <span class="str">jbge-client</span>@0.0.3</div>
+                        <div><span class="ln">[main/INFO]</span> <span class="muted">DesktopClientBootstrap</span> - Mod loading finished, <span class="ok">2</span> mod(s) discovered, <span class="ok">2</span> initialized.</div>
+                        <div><span class="ln">[main/INFO]</span> <span class="muted">ClientEntrance</span> - Run finished, program exited.</div>
                     </div>
                 </div>
             </div>
@@ -68,25 +63,25 @@
     <section class="section">
         <div class="container">
             <div class="section-head">
-                <h2 data-i18n="feat.title">现在有什么</h2>
-                <p data-i18n="feat.desc">游戏是游戏，引擎是引擎。内容用模组描述，引擎只管加载、排序、跑起来。</p>
+                <h2 data-i18n="feat.title">现在是什么样</h2>
+                <p data-i18n="feat.desc">兴趣项目，没什么大计划，先把游戏做出来。</p>
             </div>
             <div class="cards">
                 <div class="card">
-                    <h3><span class="ico">▣</span><span data-i18n="feat.mods.title">模组优先</span></h3>
-                    <p data-i18n="feat.mods.body">引擎自己也是模组。跑起来先扫一遍、排个序、缺依赖就报错，就这么一条链路。</p>
+                    <h3><span class="ico">▣</span><span data-i18n="feat.game.title">先做游戏</span></h3>
+                    <p data-i18n="feat.game.body">主要目标就是做出一个能玩的方块游戏。</p>
                 </div>
                 <div class="card">
-                    <h3><span class="ico">◫</span><span data-i18n="feat.layers.title">四层拆开</span></h3>
-                    <p data-i18n-html="feat.layers.body"><code>core</code> / <code>server</code> / <code>client</code> / <code>dci</code> 各自独立，想用哪层拿哪层。</p>
+                    <h3><span class="ico">◫</span><span data-i18n="feat.half.title">半个引擎</span></h3>
+                    <p data-i18n="feat.half.body">模组加载和 API 顺手做了，可以写模组，但别拿它当正经引擎。</p>
                 </div>
                 <div class="card">
-                    <h3><span class="ico">◨</span><span data-i18n="feat.gl.title">LWJGL 打底</span></h3>
-                    <p data-i18n="feat.gl.body">OpenGL 3.3，Windows、Linux、macOS 都能跑。</p>
+                    <h3><span class="ico">◨</span><span data-i18n="feat.desktop.title">只做桌面端</span></h3>
+                    <p data-i18n="feat.desktop.body">LWJGL 和 OpenGL 打底，目前只考虑桌面端，其他平台先不管。</p>
                 </div>
                 <div class="card">
                     <h3><span class="ico">⊙</span><span data-i18n="feat.mit.title">MIT</span></h3>
-                    <p data-i18n="feat.mit.body">代码、文档、许可证都摆在明面上，随便用。</p>
+                    <p data-i18n="feat.mit.body">代码以 MIT License 发布，文档和许可证都在仓库里。</p>
                 </div>
             </div>
         </div>
@@ -95,25 +90,21 @@
     <section class="section">
         <div class="container">
             <div class="section-head">
-                <h2 data-i18n="modules.title">四个模块</h2>
-                <p data-i18n="modules.desc">边界清楚，挑着用。</p>
+                <h2 data-i18n="state.title">现在的模块</h2>
+                <p data-i18n="state.desc">只列现在有的，没做的以后再说。</p>
             </div>
             <div class="modules">
                 <div class="module">
                     <span class="path">jbge-core</span>
-                    <p data-i18n="mod.core">核心 API 和模组 API：ModLoader、ModInitializer、资源管理。</p>
-                </div>
-                <div class="module">
-                    <span class="path">jbge-server</span>
-                    <p data-i18n="mod.server">服务端逻辑，世界和游戏规则跑在这儿。</p>
+                    <p data-i18n="state.core">模组加载、注册表、资源和基础 API。</p>
                 </div>
                 <div class="module">
                     <span class="path">jbge-client</span>
-                    <p data-i18n="mod.client">客户端标准逻辑，和具体窗口实现解耦。</p>
+                    <p data-i18n="state.client">桌面客户端：窗口、配置、事件和函数调用。</p>
                 </div>
                 <div class="module">
-                    <span class="path">jbge-dci</span>
-                    <p data-i18n="mod.dci">桌面客户端实现：LWJGL 窗口、运行时引导、模组加载入口。</p>
+                    <span class="path">...</span>
+                    <p data-i18n="state.rest">服务端、世界场景还没做，暂时只是占位。</p>
                 </div>
             </div>
             <p style="margin-top:18px;color:var(--dim);font-size:13px;font-family:var(--mono)">
@@ -126,8 +117,8 @@
         <div class="container">
             <div class="cta">
                 <div>
-                    <h2 data-i18n="cta.title">想写个模组试试？</h2>
-                    <p data-i18n-html="cta.body">入口类、<code>mod.json</code>、依赖声明，文档里都有例子。</p>
+                    <h2 data-i18n="cta.title">想随便看看？</h2>
+                    <p data-i18n="cta.body">文档里只有目前实际有的东西。真要正经做项目，还是去看别的成熟项目吧。</p>
                 </div>
                 <a class="btn btn-primary" href="docs.html" data-i18n="cta.btn">翻文档</a>
             </div>
