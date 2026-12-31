@@ -3,12 +3,12 @@ Copyright (c) 2026 juicefries
 
 This product includes software from the following projects:
 
-  fct-util 1.0.8
+  fct-util 1.0.9
   https://github.com/juicefries/FCT
   License: MIT License
   Copyright (c) 2026 juicefries
 
-  fct-lwjgl 1.0.7.1
+  fct-lwjgl 1.0.8
   https://github.com/juicefries/FCT
   License: MIT License
   Copyright (c) 2026 juicefries
@@ -37,6 +37,11 @@ This product includes software from the following projects:
   https://github.com/JetBrains/java-annotations
   License: Apache License 2.0
   Copyright JetBrains s.r.o.
+
+  JSpecify 1.0.0
+  https://github.com/jspecify/jspecify
+  License: Apache License 2.0
+  Copyright The JSpecify Authors
 
   JOML (Java OpenGL Math Library) 1.10.9
   https://joml-ci.github.io/JOML/
