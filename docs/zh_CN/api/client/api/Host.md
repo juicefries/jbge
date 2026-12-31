@@ -17,12 +17,14 @@
 | --- | --- |
 | `Object getHandle()` | 返回底层句柄。 |
 | `Class<?> getHandleType()` | 返回句柄类型。 |
-| `void free()` | 释放宿主。 |
+| `void free()` | 释放宿主资源。 |
+| `void close()` | 请求关闭宿主；具体宿主决定如何标记与响应。 |
 | `boolean isFree()` | 是否已释放。 |
+| `boolean isClose()` | 是否已请求关闭。 |
 
 ## Registrable
 
-`getIdentifier()` 返回 `identifier`；`quote()` 和 `oneself()` 返回当前宿主。
+`getIdentifier()` 返回 `identifier`；`quote()` 和 `oneself()` 返回当前宿主/自身作为 `Registrable`。
 
 当前的实现是 [WindowHost](../launcher/WindowHost.md)。
 
@@ -30,4 +32,4 @@
 
 DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### 日期-2026-12-26
+##### 日期-2026-12-31

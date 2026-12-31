@@ -28,6 +28,7 @@ package cn.jbge.client.launcher;
 import io.github.juicefries.fct.sign.ApiSign;
 import io.github.juicefries.fct.sign.Uninitialized;
 import io.github.juicefries.fct.util.Lock;
+import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.core.config.Configurator;
@@ -102,6 +103,18 @@ public final class RuntimeContext implements Uninitialized {
         log.info("Log output level : {}",logLevel);
         var libLogLevel = System.getProperty("JBGE.library.log.level","WARN");
         log.info("Library log output level : {}",libLogLevel);
+
+        for (String arg : args) {
+            if (arg == null) continue;
+            if (arg.equals("-x")) {
+                System.setProperty("JBGE.log.level", Level.TRACE.name());
+                break;
+            }
+            if (arg.equals("-X")) {
+                System.setProperty("JBGE.log.level", Level.TRACE.name());
+                break;
+            }
+        }
 
         String nativesPath = getNativesPath();
 

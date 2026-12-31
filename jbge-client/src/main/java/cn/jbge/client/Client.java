@@ -25,6 +25,7 @@
 
 package cn.jbge.client;
 
+
 import cn.jbge.api.ClientModInitializer;
 import cn.jbge.api.Identifier;
 import cn.jbge.api.ModEntry;
@@ -34,40 +35,39 @@ import cn.jbge.client.api.ConfigGroup.Block;
 import cn.jbge.client.api.Function;
 import cn.jbge.client.event.ClientEvent;
 import cn.jbge.client.event.Publisher;
-import cn.jbge.client.event.Publishers;
+import cn.jbge.client.event.Subscriber;
 import cn.jbge.client.launcher.WindowHost;
 import io.github.juicefries.fct.lwjgl.callback.CallbackContainer;
 import io.github.juicefries.fct.lwjgl.callback.Event;
 import io.github.juicefries.fct.sign.ApiSign;
 import io.github.juicefries.fct.sign.Uninitialized;
 import io.github.juicefries.fct.util.Lock;
+import java.util.LinkedHashSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
-
-import java.util.LinkedHashSet;
 
 @ModEntry
 public final class Client implements ClientModInitializer {
 
     public final static String MOD_ID = ClientRegistries.CLIENT_DEFAULT_NAMESPACE;
     private static final Logger log = LogManager.getLogger(Client.class);
-    public final static Identifier HOST_CREATION_COMPLETED_ID = id("host_creation_completed");
-    public final static Publisher HOST_CREATION_COMPLETED = Publishers.createAndRegister(HOST_CREATION_COMPLETED_ID,true);
 
     public final static class Functions implements Uninitialized {
 
         public final static Lock FUNCTION_INVOKE = Lock.build(Functions.class,"FunctionInvoke");
 
-        public final static Identifier HIDE_WINDOW_HOST = id("hide_window_host"),
-                SHOW_WINDOW_HOST = id("show_window_host"),
-                FREE_WINDOW_HOST = id("free_window_host"),
-                PUBLISHERS_POLL = id("publishers_poll"),
-                IME_OPEN = id("ime_open"),
-                IME_OFF = id("ime_off");
+        public final static Identifier HIDE_WINDOW_HOST = id("hide_window_host");
+        public final static Identifier SHOW_WINDOW_HOST = id("show_window_host");
+        public final static Identifier FREE_WINDOW_HOST = id("free_window_host");
+        public final static Identifier PUBLISHERS_POLL = id("publishers_poll");
+        public final static Identifier IME_OPEN = id("ime_open");
+        public final static Identifier IME_OFF = id("ime_off");
+        public final static Identifier CLOSE_WINDOW_HOST = id("close_window_host");
 
         private Functions() {
 
@@ -79,6 +79,52 @@ public final class Client implements ClientModInitializer {
                 throw new NullPointerException("identifier is null!");
             }
             Function.clientHostInvoke(identifier);
+        }
+
+    }
+
+    @ApiSign.InternalApi(since = "0.0.3")
+    public static final class Publishers implements Uninitialized {
+
+        public final static Identifier RELOAD_RESOURCES = id("reload_resources");
+        public final static Identifier HOST_CREATION_COMPLETED = id("host_creation_completed");
+
+        @Contract("null -> fail")
+        public static @Nullable Publisher get(Identifier identifier) {
+            if (identifier == null) {
+                throw new NullPointerException("identifier is null!");
+            }
+            return ClientRegistries.PUBLISHER.get(identifier);
+        }
+
+        @Contract("null, _ -> fail")
+        public static @NotNull Publisher createAndRegister(Identifier identifier, boolean disposable) {
+            if (identifier == null) {
+                throw new NullPointerException("identifier is null!");
+            }
+            if (ClientRegistries.PUBLISHER.contains(identifier)) {
+                throw new IllegalArgumentException("The corresponding publisher already exists!");
+            }
+            Publisher publisher = new Publisher(identifier,disposable);
+            ClientRegistries.PUBLISHER.register(publisher);
+            return publisher;
+        }
+
+        @Contract("null -> fail")
+        public static @NotNull Publisher createAndRegister(Identifier identifier) {
+            return createAndRegister(identifier,false);
+        }
+
+        @Contract("null -> fail")
+        public static @Nullable Identifier hostCreationCompletedSubscribe(Subscriber subscriber) {
+            if (subscriber == null) {
+                throw new NullPointerException("subscriber is null!");
+            }
+            Publisher publisher = get(HOST_CREATION_COMPLETED);
+            if (publisher == null) {
+                return null;
+            }
+            return publisher.subscribe(subscriber);
         }
 
     }
@@ -97,6 +143,10 @@ public final class Client implements ClientModInitializer {
         Block expectedTemplate = createExpectedTemplate();
         ConfigGroup group = new ConfigGroup(wcc,expectedTemplate);
         ClientRegistries.CONFIG_GROUP.register(group);
+
+
+        Publishers.createAndRegister(Publishers.HOST_CREATION_COMPLETED);
+        Publishers.createAndRegister(Publishers.RELOAD_RESOURCES);
 
         Publishers.hostCreationCompletedSubscribe(_ -> {
             log.debug("这是一行host创建完成订阅的日志消息");
@@ -128,6 +178,10 @@ public final class Client implements ClientModInitializer {
             WindowHost windowHost = WindowHost.check(host);
             CallbackContainer container = Event.get(windowHost.window);
             container.getIME().set(false);
+        });
+        Function.register(Functions.CLOSE_WINDOW_HOST,host -> {
+            WindowHost windowHost = WindowHost.check(host);
+            windowHost.close();
         });
 
         Function.register(Functions.PUBLISHERS_POLL,host -> {

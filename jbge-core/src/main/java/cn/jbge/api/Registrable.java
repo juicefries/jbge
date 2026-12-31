@@ -28,8 +28,9 @@ package cn.jbge.api;
 import org.jetbrains.annotations.ApiStatus;
 
 @ApiStatus.Experimental
-public interface Registrable<T> {
+public interface Registrable<T> extends WithIdentifier {
 
+    @Override
     Identifier getIdentifier();
 
     default Registrable<T> oneself() {

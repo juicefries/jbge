@@ -1,0 +1,8 @@
+{
+    "jbge:regular_block_properties" : {
+        "replaceable" : true,
+        "transparent" : true,
+        "collidable" : false,
+        "complete" : false
+    }
+}

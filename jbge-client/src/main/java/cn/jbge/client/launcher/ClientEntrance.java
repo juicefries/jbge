@@ -31,15 +31,17 @@ import cn.jbge.client.Client.Functions;
 import cn.jbge.client.api.ClientRegistries;
 import cn.jbge.client.event.ClientEvent;
 import cn.jbge.client.event.Publisher;
+import io.github.juicefries.fct.lwjgl.GLDrawingState;
 import io.github.juicefries.fct.lwjgl.callback.Event;
+import io.github.juicefries.fct.lwjgl.callback.event.CloseEvent;
 import io.github.juicefries.fct.lwjgl.callback.listener.CloseAdapter;
+import io.github.juicefries.fct.lwjgl.callback.listener.KeyAdapter;
 import io.github.juicefries.fct.util.Lock;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Path;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class ClientEntrance {
 
@@ -63,23 +65,39 @@ public final class ClientEntrance {
         WindowHost host = WindowHost.build(Client.withClientNamespace("window_host"));
         long window = host.window;
         ClientRegistries.HOST.register(host);
-        Publisher hostCreationCompleted = Client.HOST_CREATION_COMPLETED;
-        hostCreationCompleted.publish();
-        hostCreationCompleted.poll(ClientEvent.create(MAIN_THREAD_INVOKE,host));
+        Publisher hostCreationCompleted = Client.Publishers.get(Client.Publishers.HOST_CREATION_COMPLETED);
+        if (hostCreationCompleted != null) {
+            hostCreationCompleted.publish();
+            hostCreationCompleted.poll(ClientEvent.create(MAIN_THREAD_INVOKE,host));
+        }
         Functions.invoke(Functions.IME_OFF);
-        AtomicBoolean end = new AtomicBoolean(false);
-        CloseAdapter.mount(_ -> end.set(true));
+        CloseAdapter.mount(_ -> {
+            log.info("Trigger closed, request to set the close flag has been made. ");
+            Functions.invoke(Functions.CLOSE_WINDOW_HOST);
+        });
+        KeyAdapter.press(e -> {
+            if (e.key() == GLFW.GLFW_KEY_ESCAPE) {
+                log.info("The player presses the [ESC] key to exit the test.");
+                CloseEvent.send(window);
+            }
+        });
+        GLDrawingState drawingState = new GLDrawingState();
+        drawingState.bind(window);
 
         Functions.invoke(Functions.SHOW_WINDOW_HOST);
-        while (!end.get()) {
-            Event.run(window);
-            Functions.invoke(Functions.PUBLISHERS_POLL);
+        try (SimpleVoxelScene scene = new SimpleVoxelScene(window, drawingState)) {
+            while (!host.isClose()) {
+                Event.run(window);
+                Functions.invoke(Functions.PUBLISHERS_POLL);
+                scene.frame();
 
-            GLFW.glfwSwapBuffers(window);
+                GLFW.glfwSwapBuffers(window);
+            }
+        } finally {
+            Functions.invoke(Functions.FREE_WINDOW_HOST);
+            GLFW.glfwTerminate();
+            log.info("Run finished, program exited.");
         }
-        Functions.invoke(Functions.FREE_WINDOW_HOST);
-        GLFW.glfwTerminate();
-        log.info("Run finished, program exited.");
     }
 
 

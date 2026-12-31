@@ -23,44 +23,33 @@
  *
  */
 
-package cn.jbge.client.event;
+package cn.jbge.api;
 
-import cn.jbge.api.Identifier;
-import cn.jbge.client.Client;
-import cn.jbge.client.api.ClientRegistries;
-import io.github.juicefries.fct.sign.ApiSign;
-import io.github.juicefries.fct.sign.Uninitialized;
 import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
-@ApiSign.InternalApi(since = "0.0.3")
-public final class Publishers implements Uninitialized {
+@FunctionalInterface
+public interface Invoke {
 
-    @Contract("null, _ -> fail")
-    public static @NotNull Publisher createAndRegister(Identifier identifier, boolean disposable) {
+    void onInvoke();
+
+    @Contract("null, _ -> fail; !null, null -> fail")
+    static void register(Identifier identifier,Invoke invoke) {
         if (identifier == null) {
             throw new NullPointerException("identifier is null!");
         }
-        if (ClientRegistries.PUBLISHER.contains(identifier)) {
-            throw new IllegalArgumentException("The corresponding publisher already exists!");
+        if (invoke == null) {
+            throw new NullPointerException("invoke is null!");
         }
-        Publisher publisher = new Publisher(identifier,disposable);
-        ClientRegistries.PUBLISHER.register(publisher);
-        return publisher;
+        Registries.INVOKE.register(identifier,invoke);
     }
 
     @Contract("null -> fail")
-    public static @NotNull Publisher createAndRegister(Identifier identifier) {
-        return createAndRegister(identifier,false);
-    }
-
-    @Contract("null -> fail")
-    public static @NonNull Identifier hostCreationCompletedSubscribe(Subscriber subscriber) {
-        if (subscriber == null) {
-            throw new NullPointerException("subscriber is null!");
+    static @Nullable Invoke get(Identifier identifier) {
+        if (identifier == null) {
+            throw new NullPointerException("identifier is null!");
         }
-        return Client.HOST_CREATION_COMPLETED.subscribe(subscriber);
+        return Registries.INVOKE.get(identifier);
     }
 
 }

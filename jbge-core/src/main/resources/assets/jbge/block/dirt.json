@@ -1,0 +1,11 @@
+{
+    "model_source" : "jbge:models/complete",
+    "textures" : {
+        "dirt_texture" : {
+            "path" : "jbge:block/base",
+            "type" : "base",
+            "texture" : "dirt"
+        }
+    },
+    "texture_variable" : [{"all" : "#dirt_texture"}]
+}

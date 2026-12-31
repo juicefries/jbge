@@ -1,8 +1,8 @@
 {
   "schemaVersion" : 1,
-  "id" : "java-block-game-engine",
+  "id" : "jbge",
   "writtenName" : "JavaBlockGameEngine",
-  "abbreviation" : ["jbge","JBGE"],
+  "abbreviation" : ["jbge","JBGE","java-block-game-engine"],
   "version" : "${version}",
   "description": ["That's right, in actual operation JBGE also counts as a file, at least I personally find that very interesting."],
   "authors" : ["juicefries"],

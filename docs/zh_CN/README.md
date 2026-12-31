@@ -1,8 +1,8 @@
-# JBGE 中文文档（0.0.3）
+# JBGE 中文文档（0.0.4）
 
 若需要英文版请见 [English](/docs/en_US/README.md)
 
-当前只覆盖 `jbge-core` 与 `jbge-client` 的现有 API。场景包暂不编写；服务端模块尚未实现，不在本次范围内。英文版见 [English](/docs/en_US/README.md)。
+当前文档覆盖 `jbge-core` 与 `jbge-client` 的 0.0.4 API，以及模组系统。服务端标准材质库、生存与冒险包尚未开始开发，不在本次范围内。`cn.jbge.world` 目前是带 `@Epb` 标记的预留占位，世界模块尚未正式开发。客户端目前只是**测试渲染**，启动包中的临时演示代码不属于正式 API，详见 [Client](api/client/Client.md#渲染状态)。
 
 ## 模组系统
 
@@ -14,12 +14,22 @@
 
 ## 核心模块 jbge-core
 
+### 入口
+
+- [JavaBlockGameEngine](api/core/java/JavaBlockGameEngine.md)
+
 ### api
 
 - [Identifier](api/core/api/Identifier.md)
+- [WithIdentifier](api/core/api/WithIdentifier.md)
 - [RegistryKey](api/core/api/RegistryKey.md)
 - [Registries](api/core/api/Registries.md)
 - [Registrable](api/core/api/Registrable.md)
+- [Lockable](api/core/api/Lockable.md)
+- [Invoke](api/core/api/Invoke.md)
+- [Epb](api/core/api/Epb.md)
+- [Properties](api/core/api/Properties.md)
+- [PropertiesType](api/core/api/PropertiesType.md)
 - [ColorRGBA](api/core/api/ColorRGBA.md)
 - [ModInitializer](api/core/api/ModInitializer.md)
 - [ClientModInitializer](api/core/api/ClientModInitializer.md)
@@ -30,19 +40,44 @@
 ### asset
 
 - [AssetsManager](api/core/asset/AssetsManager.md)
+- [Reloadable](api/core/asset/Reloadable.md)
+- [ReloadFailureException](api/core/asset/ReloadFailureException.md)
+
+### block
+
+- [Block](api/core/block/Block.md)
+- [BlockProperties](api/core/block/BlockProperties.md)
+- [BlockState](api/core/block/BlockState.md)
+- [BlockGroup](api/core/block/BlockGroup.md)
+- [BlockStateGroup](api/core/block/BlockStateGroup.md)
+- [BlockModel](api/core/block/BlockModel.md)
+
+### language
+
+- [LanguageType](api/core/language/LanguageType.md)
+- [LanguageProvider](api/core/language/LanguageProvider.md)
+
+### util
+
+- [MathUtil](api/core/util/MathUtil.md)
+
+### world（`@Epb` 预留占位，尚未正式开发）
+
+- [WorldTemplate](api/core/world/WorldTemplate.md)
+- [Section](api/core/world/Section.md)
+- [Chunk](api/core/world/Chunk.md)
 
 ## 客户端模块 jbge-client
 
 ### 入口与 api
 
 - [Client](api/client/Client.md)
+- [ClientRegistries](api/client/api/ClientRegistries.md)
 - [ConfigGroup](api/client/api/ConfigGroup.md)
 - [ConfigBlock](api/client/api/ConfigBlock.md)
 - [ConfigValue](api/client/api/ConfigValue.md)
-- [ClientRegistries](api/client/api/ClientRegistries.md)
 - [Function](api/client/api/Function.md)
 - [Host](api/client/api/Host.md)
-- [Lockable](api/client/api/Lockable.md)
 
 ### event
 
@@ -57,8 +92,10 @@
 - [RuntimeContext](api/client/launcher/RuntimeContext.md)
 - [DesktopAssetsManager](api/client/launcher/DesktopAssetsManager.md)
 
+启动包内的临时 3D 演示仅用于测试渲染与输入，尚未正式编写渲染；不列入正式 API 文档。
+
 ## 作者
 
 DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### 日期-2026-12-26
+##### 日期-2026-12-31

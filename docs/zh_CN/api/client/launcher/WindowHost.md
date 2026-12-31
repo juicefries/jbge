@@ -54,9 +54,12 @@
 | `Class<?> getHandleType()` | 返回 `Long.class`。 |
 | `void free()` | 通过 CAS 保证只调用一次 `LwjglContainer.free(window)`。 |
 | `boolean isFree()` | 是否已调用 `free()`。 |
+| `void close()` | 通过 CAS 把窗口标记为已请求关闭；只设置标志，不直接销毁窗口。启动循环检查到该标志后退出。 |
+| `boolean isClose()` | 是否已请求关闭。 |
 | `static WindowHost check(Host host)` | `host` 为 `null` 抛 `NullPointerException`；不是 `WindowHost` 抛 `IllegalArgumentException`；否则返回该对象。 |
 
 内置函数 `FREE_WINDOW_HOST` 会先调用 `Event.free(window)`，再调用 `host.free()`。
+内置函数 `CLOSE_WINDOW_HOST` 会调用 `close()`，把关闭请求留给启动循环处理。
 
 ## 作者
 

@@ -12,7 +12,7 @@ The default loader `DesktopModLoader` sorts mods by dependencies before loading 
     "libs": [
       {
         "id": "example-lib",
-        "version": "0.0.3",
+        "version": "0.0.4",
         "schemaVersion": 1
       }
     ]
@@ -24,7 +24,7 @@ The default loader currently reads only `libs[].id`. `version` and `schemaVersio
 
 ## Rules
 
-- The core mod `java-block-game-engine` must exist and is always the first in load order.
+- The core mod `jbge` must exist and is always the first in load order.
 - Other mods are sorted by their dependencies in `libs[].id`.
 - A missing dependency fails loading with `ModLoadException`; the message lists the missing dependencies.
 - A dependency cycle fails loading with `ModLoadException`; the message lists the remaining mods.

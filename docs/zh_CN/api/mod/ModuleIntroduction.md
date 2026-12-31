@@ -2,7 +2,7 @@
 
 若需要英文版请见 [English](/docs/en_US/api/mod/ModuleIntroduction.md)
 
-本目录描述 0.0.3 的模组 API。`JBGE` 自身也以模组形式提供内容。
+本目录描述 0.0.4 的模组 API。`JBGE` 自身也以模组形式提供内容。
 
 从 0.0.2 开始，模组按入口分侧：声明 `main` 入口的模组在服务端与客户端都会初始化，声明 `client` 入口的模组只在客户端初始化。一个模组可以同时声明两种入口。
 
@@ -67,7 +67,7 @@ public final class ExampleClientMod implements ClientModInitializer {
 ```json
 {
   "id": "example-mod",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "entrypoints": {
     "main": "org.example.ExampleMod",
     "client": ["org.example.ExampleClientMod"]

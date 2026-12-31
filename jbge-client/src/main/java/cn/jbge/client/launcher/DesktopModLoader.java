@@ -25,6 +25,7 @@
 
 package cn.jbge.client.launcher;
 
+import cn.jbge.JavaBlockGameEngine;
 import cn.jbge.api.ClientModInitializer;
 import cn.jbge.api.ModInfo;
 import cn.jbge.api.ModInitializer;
@@ -43,7 +44,15 @@ import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -63,7 +72,7 @@ import java.util.zip.ZipFile;
  *     A mod may declare a string or an array of strings for each entry point.
  *     <br>
  *     A mod without any entry point is still discovered and ordered, but it
- *     is not initialized. The core mod {@code java-block-game-engine} is
+ *     is not initialized. The core mod {@link JavaBlockGameEngine#MOD_ID} is
  *     always loaded first and cannot be disabled.
  * </p>
  *
@@ -76,7 +85,7 @@ public class DesktopModLoader implements ModLoader {
      * The id of the core mod, which is always loaded first.
      * @since 0.0.1
      */
-    public static final String CORE_MOD_ID = "java-block-game-engine";
+    public static final String CORE_MOD_ID = "jbge";
 
     /**
      * The entry point kind that runs on every side of the game.

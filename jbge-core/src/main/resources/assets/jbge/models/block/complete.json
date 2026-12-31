@@ -1,0 +1,50 @@
+{
+    "model_source" : "custom",
+    "texture_variable" : [
+        "all",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "front",
+        "after"
+    ],
+    "elements" : [
+        {
+            "from" : [0.0, 0.0, 0.0],
+            "to" : [1.0, 1.0, 1.0],
+            "faces" : {
+                "north" : {
+                    "uv" : [0.0, 0.0, 1.0, 1.0],
+                    "texture" : "#front",
+                    "cullface" : "north"
+                },
+                "south" : {
+                    "uv" : [0.0, 0.0, 1.0, 1.0],
+                    "texture" : "#after",
+                    "cullface" : "south"
+                },
+                "east" : {
+                    "uv" : [0.0, 0.0, 1.0, 1.0],
+                    "texture" : "#right",
+                    "cullface" : "east"
+                },
+                "west" : {
+                    "uv" : [0.0, 0.0, 1.0, 1.0],
+                    "texture" : "#left",
+                    "cullface" : "west"
+                },
+                "up" : {
+                    "uv" : [0.0, 0.0, 1.0, 1.0],
+                    "texture" : "#top",
+                    "cullface" : "up"
+                },
+                "down" : {
+                    "uv" : [0.0, 0.0, 1.0, 1.0],
+                    "texture" : "#bottom",
+                    "cullface" : "down"
+                }
+            }
+        }
+    ]
+}

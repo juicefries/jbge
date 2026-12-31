@@ -6,10 +6,10 @@ If you need the Chinese version, see [中文](/docs/zh_CN/api/client/api/Host.md
 
 Abstract base class for client host objects. Function calls and client events carry the concrete host through it.
 
-## Fields and constructor
+## Field and constructor
 
-- `public final Identifier identifier`: the host identifier.
-- `protected Host(Identifier identifier)`: a `null` `identifier` throws `NullPointerException`.
+- `public final Identifier identifier`: host identifier.
+- `protected Host(Identifier identifier)`: a `null` identifier throws `NullPointerException`.
 
 ## Abstract methods
 
@@ -17,17 +17,19 @@ Abstract base class for client host objects. Function calls and client events ca
 | --- | --- |
 | `Object getHandle()` | Returns the underlying handle. |
 | `Class<?> getHandleType()` | Returns the handle type. |
-| `void free()` | Releases the host. |
-| `boolean isFree()` | Whether the host has been released. |
+| `void free()` | Releases host resources. |
+| `void close()` | Requests closing the host; concrete hosts decide how to mark and respond. |
+| `boolean isFree()` | Whether already freed. |
+| `boolean isClose()` | Whether close has been requested. |
 
 ## Registrable
 
-`getIdentifier()` returns `identifier`; `quote()` and `oneself()` return the current host.
+`getIdentifier()` returns `identifier`; `quote()` and `oneself()` return the host/itself as `Registrable`.
 
 The current implementation is [WindowHost](../launcher/WindowHost.md).
 
-## authors
+## Author
 
 DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### Date-2026-12-26
+##### Date-2026-12-31

@@ -25,6 +25,7 @@
 
 package cn.jbge.client.api;
 
+import cn.jbge.api.Lockable;
 import cn.jbge.api.Registrable;
 import cn.jbge.client.launcher.RuntimeContext;
 import com.google.gson.Gson;
@@ -843,7 +844,7 @@ public final class ConfigGroup implements Registrable<ConfigGroup> {
          * @since 0.0.3
          */
         @Override
-        public void checkLockout() {
+        public void checkLockout() throws IllegalStateException {
             if (isLockout()) {
                 throw new IllegalStateException("The current configuration is already locked!");
             }

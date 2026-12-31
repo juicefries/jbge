@@ -29,61 +29,137 @@ import io.github.juicefries.fct.sign.ApiSign;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.UnmodifiableView;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-public final class RegistryKey<T> {
+/**
+ * <h2>RegistryKey</h2>
+ *
+ * <p>
+ *     A named registry table mapping identifiers to values, optionally nested
+ *     under a parent registry key.
+ *     <br>
+ *     A registry key, its parent chain and its entries are serializable; the
+ *     registered values must be serializable for serialization to succeed.
+ *     <br>
+ *     Read operations are lock-free, while registration uses the concurrent
+ *     backing map.
+ *     <br>
+ *     After {@link #lockout()} is called, registration throws
+ *     {@link IllegalStateException}. Locking is permanent and idempotent.
+ * </p>
+ *
+ * @param <T> type of the registered values
+ * @author juicefries
+ * @author DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
+ * @since 0.0.1
+ * @version 1.0
+ * @see Lockable
+ * @see Registrable
+ * @see Identifier
+ */
+public final class RegistryKey<T> implements Registrable<RegistryKey<T>>, Lockable, Serializable {
 
+    /**
+     * Serialization version UID.
+     */
+    @Serial
+    private final static long serialVersionUID = 0x2B001L;
+
+    /**
+     * The identifier of this registry key.
+     * @since 0.0.1
+     * @see Identifier
+     */
     private final Identifier identifier;
-    private final RegistryKey<?> parent;
-    private final Map<Identifier, T> entries = new ConcurrentHashMap<>();
-    private volatile boolean frozen;
 
-    private RegistryKey(Identifier identifier, RegistryKey<?> parent) {
+    /**
+     * The parent registry key, or {@code null} for a root registry.
+     * @since 0.0.1
+     */
+    private final RegistryKey<?> parent;
+
+    /**
+     * Registry entries indexed by identifier.
+     * @since 0.0.1
+     * @see Identifier
+     */
+    private final Map<Identifier, T> entries = new ConcurrentHashMap<>();
+
+    /**
+     * Lockout flag.
+     * @since 0.0.4
+     */
+    private final AtomicBoolean lockout = new AtomicBoolean(false);
+
+    /**
+     * <h2>RegistryKey</h2>
+     *
+     * <p>
+     *     Creates an empty, unlocked registry key.
+     * </p>
+     *
+     * @param identifier the registry identifier, cannot be {@code null}
+     * @param parent the parent registry key, may be {@code null}
+     * @throws NullPointerException if {@code identifier} is {@code null}
+     * @since 0.0.1
+     */
+    private RegistryKey(@NonNull Identifier identifier, @Nullable RegistryKey<?> parent) {
         this.identifier = Objects.requireNonNull(identifier, "identifier");
         this.parent = parent;
     }
 
     /**
-     * Create a new registry key
+     * <h2>build</h2>
      *
      * <p>
-     *     Used to construct a registry key, the corresponding parent key can be null.
+     *     Creates a new, unlocked registry key.
      * </p>
      *
-     * @param identifier The identifier being used.
-     * @param parent The parent key of the registry key.
-     * @return Return a constructed registry key.
-     * @param <T> Generic type of the registry key.
+     * @param identifier the registry identifier, cannot be {@code null}
+     * @param parent the parent registry key, may be {@code null}
+     * @param <T> the type of values stored in the registry
+     * @return the new registry key
+     * @throws NullPointerException if {@code identifier} is {@code null}
      * @since 0.0.1
      */
     @Contract("_, _ -> new")
-    public static <T> @NonNull RegistryKey<T> build(Identifier identifier, RegistryKey<?> parent) {
+    public static <T> @NonNull RegistryKey<T> build(@NonNull Identifier identifier, @Nullable RegistryKey<?> parent) {
         return new RegistryKey<>(identifier, parent);
     }
 
     /**
-     * Register a value.
+     * <h2>register</h2>
      *
-     * @param key The identifier being used.
-     * @param value The entered value.
-     * @return Return the entered value.
-     * @throws NullPointerException If the parameter entered is null, an exception is thrown.
-     * @throws IllegalStateException An exception will be thrown if the registry key has already been frozen.
-     * @throws IllegalStateException An exception will be thrown if the old value is not null.
+     * <p>
+     *     Registers a value under the given identifier.
+     *     <br>
+     *     The registry must be unlocked and the identifier must not already be
+     *     registered.
+     * </p>
+     *
+     * @param key the identifier to register, cannot be {@code null}
+     * @param value the value to register, cannot be {@code null}
+     * @return the registered value
+     * @throws IllegalStateException if this registry has been locked or the identifier is already registered
+     * @throws NullPointerException if {@code key} or {@code value} is {@code null}
      * @since 0.0.1
+     * @see #register(Registrable)
      */
+    @Contract("_, _ -> param2")
     @SuppressWarnings("UnusedReturnValue")
-    public T register(Identifier key, T value) {
+    public T register(@NonNull Identifier key, @NonNull T value) throws IllegalStateException, NullPointerException {
+        checkLockout();
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(value, "value");
-        if (frozen) {
-            throw new IllegalStateException("registry is frozen: " + identifier);
-        }
         T old = entries.putIfAbsent(key, value);
         if (old != null) {
             throw new IllegalStateException("duplicate key: " + key + " in " + identifier);
@@ -91,82 +167,313 @@ public final class RegistryKey<T> {
         return value;
     }
 
-    public T register(Registrable<T> val) {
+    /**
+     * <h2>register</h2>
+     *
+     * <p>
+     *     Registers a registrable value under its own identifier.
+     * </p>
+     *
+     * @param val the registrable value, cannot be {@code null}
+     * @return the registered value
+     * @throws IllegalStateException if this registry has been locked or the identifier is already registered
+     * @throws NullPointerException if {@code val} is {@code null}
+     * @since 0.0.1
+     * @see #register(Identifier, Object)
+     */
+    public T register(@NonNull Registrable<T> val) throws IllegalStateException, NullPointerException {
         Objects.requireNonNull(val, "val");
         return register(val.getIdentifier(), val.quote());
     }
 
-    /** 取，取不到返回 {@code null}。 */
-    public T get(Identifier key) {
+    /**
+     * <h2>get</h2>
+     *
+     * <p>
+     *     Gets the value associated with the given identifier.
+     *     <br>
+     *     This is a lock-free lookup.
+     * </p>
+     *
+     * @param key the identifier to look up, cannot be {@code null}
+     * @return the registered value, or {@code null} if no value is registered
+     * @throws NullPointerException if {@code key} is {@code null}
+     * @since 0.0.1
+     * @see #get(Registrable)
+     */
+    public @Nullable T get(@NonNull Identifier key) throws NullPointerException {
+        Objects.requireNonNull(key, "key");
         return entries.get(key);
     }
 
-    /** 取，取不到返回给定的兜底值。 */
-    public T getOrDefault(Identifier key, T fallback) {
+    /**
+     * <h2>get</h2>
+     *
+     * <p>
+     *     Gets the value registered for a registrable value's identifier.
+     *     <br>
+     *     This is a lock-free lookup.
+     * </p>
+     *
+     * @param registrable the registrable value, cannot be {@code null}
+     * @return the registered value, or {@code null} if no value is registered
+     * @throws NullPointerException if {@code registrable} is {@code null}
+     * @since 0.0.1
+     * @see #get(Identifier)
+     */
+    public @Nullable T get(@NonNull Registrable<T> registrable) throws NullPointerException {
+        Objects.requireNonNull(registrable, "registrable");
+        return get(registrable.getIdentifier());
+    }
+
+    /**
+     * <h2>getOrDefault</h2>
+     *
+     * <p>
+     *     Gets the value associated with the given identifier, or returns the
+     *     supplied fallback if no value is registered.
+     *     <br>
+     *     This is a lock-free lookup.
+     * </p>
+     *
+     * @param key the identifier to look up, cannot be {@code null}
+     * @param fallback the value to return if no value is registered, may be {@code null}
+     * @return the registered value, or {@code fallback} if none is registered
+     * @throws NullPointerException if {@code key} is {@code null}
+     * @since 0.0.4
+     * @see #getOrDefault(Registrable, Object)
+     */
+    public @Nullable T getOrDefault(@NonNull Identifier key, @Nullable T fallback) throws NullPointerException {
+        Objects.requireNonNull(key, "key");
         return entries.getOrDefault(key, fallback);
     }
 
-    public boolean contains(Identifier key) {
-        return entries.containsKey(key);
+    /**
+     * <h2>getOrDefault</h2>
+     *
+     * <p>
+     *     Gets the value registered for a registrable value's identifier, or
+     *     returns the supplied fallback if no value is registered.
+     *     <br>
+     *     This is a lock-free lookup.
+     * </p>
+     *
+     * @param registrable the registrable value, cannot be {@code null}
+     * @param fallback the value to return if no value is registered, may be {@code null}
+     * @return the registered value, or {@code fallback} if none is registered
+     * @throws NullPointerException if {@code registrable} is {@code null}
+     * @since 0.0.4
+     * @see #getOrDefault(Identifier, Object)
+     */
+    @SuppressWarnings("unused")
+    public @Nullable T getOrDefault(@NonNull Registrable<T> registrable, @Nullable T fallback) throws NullPointerException {
+        Objects.requireNonNull(registrable, "registrable");
+        return getOrDefault(registrable.getIdentifier(), fallback);
     }
 
+    /**
+     * <h2>contains</h2>
+     *
+     * <p>
+     *     Checks whether a value is registered under the given identifier.
+     *     <br>
+     *     This is a lock-free lookup, and {@code null} is treated as absent.
+     * </p>
+     *
+     * @param key the identifier to check; {@code null} is treated as absent
+     * @return {@code true} if a value is registered, otherwise {@code false}
+     * @since 0.0.1
+     * @see #contains(Registrable)
+     */
+    public boolean contains(@Nullable Identifier key) {
+        return key != null && entries.containsKey(key);
+    }
+
+    /**
+     * <h2>contains</h2>
+     *
+     * <p>
+     *     Checks whether a value is registered under a registrable value's
+     *     identifier.
+     *     <br>
+     *     This is a lock-free lookup, and {@code null} is treated as absent.
+     * </p>
+     *
+     * @param registrable the registrable value to check; {@code null} is treated as absent
+     * @return {@code true} if a value is registered, otherwise {@code false}
+     * @since 0.0.1
+     * @see #contains(Identifier)
+     */
+    public boolean contains(@Nullable Registrable<T> registrable) {
+        return registrable != null && contains(registrable.getIdentifier());
+    }
+
+    /**
+     * <h2>size</h2>
+     *
+     * <p>
+     *     Returns the number of registered values.
+     * </p>
+     *
+     * @return the number of registered values
+     * @since 0.0.1
+     */
     public int size() {
         return entries.size();
     }
 
     /**
-     * Read-only view.
-     * @return Return to read-only view.
+     * <h2>isEmpty</h2>
+     *
+     * <p>
+     *     Checks whether no values are registered.
+     * </p>
+     *
+     * @return {@code true} if the registry is empty, otherwise {@code false}
+     * @since 0.0.4
+     * @see #isNonEmpty()
+     */
+    public boolean isEmpty() {
+        return entries.isEmpty();
+    }
+
+    /**
+     * <h2>isNonEmpty</h2>
+     *
+     * <p>
+     *     Checks whether at least one value is registered.
+     * </p>
+     *
+     * @return {@code true} if the registry contains at least one value, otherwise {@code false}
+     * @since 0.0.4
+     * @see #isEmpty()
+     */
+    public boolean isNonEmpty() {
+        return !entries.isEmpty();
+    }
+
+    /**
+     * <h2>entrySet</h2>
+     *
+     * <p>
+     *     Returns a read-only live view of the registered entries.
+     *     <br>
+     *     The entries themselves are read-only; attempts to modify them throw
+     *     {@link UnsupportedOperationException}.
+     * </p>
+     *
+     * @return a read-only view of the registry entries
      * @since 0.0.1
      */
     @ApiSign.ReadOnly(since = "0.0.1")
     public @NonNull @UnmodifiableView Set<Map.Entry<Identifier, T>> entrySet() {
-        return Collections.unmodifiableSet(entries.entrySet());
+        return Collections.unmodifiableMap(entries).entrySet();
     }
 
     /**
-     * Freeze, then refuse to write.
+     * <h2>lockout</h2>
      *
      * <p>
-     *     After calling, the registry key will be locked,
+     *     Locks this registry so that registration operations are rejected.
      *     <br>
-     *     and subsequent writes will throw an exception.
+     *     Calling this method more than once has no additional effect.
      * </p>
      *
-     * @since 0.0.1
-     * @deprecated I don't have any fixed ideas at the moment.
+     * @since 0.0.4
      */
-    @Deprecated(since = "0.0.1")
-    public void freeze() {
-        frozen = true;
+    @Override
+    public void lockout() {
+        lockout.compareAndSet(false, true);
     }
 
     /**
-     * Check the current registry key demonstration freeze.
-     * @return Get the current registry key demonstration freeze.
-     * @since 0.0.1
-     * @deprecated I don't have any ideas for calling.
+     * <h2>isLockout</h2>
+     *
+     * <p>
+     *     Checks whether this registry has been locked.
+     * </p>
+     *
+     * @return {@code true} if this registry is locked, otherwise {@code false}
+     * @since 0.0.4
      */
-    @Deprecated(since = "0.0.1")
-    public boolean isFrozen() {
-        return frozen;
+    @Override
+    public boolean isLockout() {
+        return lockout.get();
     }
 
-    public Identifier getIdentifier() {
+    /**
+     * <h2>getIdentifier</h2>
+     *
+     * <p>
+     *     Returns the identifier of this registry key.
+     * </p>
+     *
+     * @return the registry identifier
+     * @since 0.0.1
+     * @see Identifier
+     */
+    @Override
+    public @NonNull Identifier getIdentifier() {
         return identifier;
     }
 
     /**
-     * Get the parent item.
-     * @return Return to the parent item.
+     * <h2>quote</h2>
+     *
+     * <p>
+     *     Returns this registry key.
+     * </p>
+     *
+     * @return this registry key
      * @since 0.0.1
      */
-    public RegistryKey<?> getParent() {
+    @Override
+    public RegistryKey<T> quote() {
+        return this;
+    }
+
+    /**
+     * <h2>oneself</h2>
+     *
+     * <p>
+     *     Returns this registry key as a {@link Registrable}.
+     * </p>
+     *
+     * @return this registry key
+     * @since 0.0.4
+     */
+    @Override
+    public Registrable<RegistryKey<T>> oneself() {
+        return this;
+    }
+
+    /**
+     * <h2>getParent</h2>
+     *
+     * <p>
+     *     Returns the parent registry key.
+     * </p>
+     *
+     * @return the parent registry key, or {@code null} if this is a root registry
+     * @since 0.0.1
+     */
+    public @Nullable RegistryKey<?> getParent() {
         return parent;
     }
 
+    /**
+     * <h2>toString</h2>
+     *
+     * <p>
+     *     Returns a string representation containing the identifier, the number
+     *     of registered entries and the lock state.
+     * </p>
+     *
+     * @return the string representation of this registry key
+     * @since 0.0.1
+     */
     @Override
     public String toString() {
-        return "RegistryKey[" + identifier + ", size=" + entries.size() + "]";
+        return "RegistryKey[" + identifier + ", size=" + entries.size() + ", lockout=" + isLockout() + "]";
     }
 }

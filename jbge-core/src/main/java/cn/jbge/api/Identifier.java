@@ -25,8 +25,10 @@
 
 package cn.jbge.api;
 
+import java.io.Serial;
+import java.io.Serializable;
 import org.jetbrains.annotations.Contract;
-import org.jspecify.annotations.NonNull;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * <h2>Identifier</h2>
@@ -50,15 +52,19 @@ import org.jspecify.annotations.NonNull;
  * @author juicefries
  * @see #withNamespace(String, String)
  * @see #withDefaultNamespace(String)
+ * @see WithIdentifier
  */
-public final class Identifier {
+public final class Identifier implements WithIdentifier, Serializable {
+
+    @Serial
+    private final static long serialVersionUID = 375032009L;
 
     /**
      * The namespace used when no namespace is specified.
      *
      * @since 0.0.1
      */
-    public final static String DEFAULT_NAMESPACE = "java-block-game-engine";
+    public final static String DEFAULT_NAMESPACE = "jbge";
 
     /**
      * The separator between the namespace and the path in {@link #toString()}.
@@ -115,6 +121,19 @@ public final class Identifier {
     }
 
     /**
+     * Get identifier.
+     * @return Construct and return a fully consistent identifier.
+     * @since 0.0.4
+     * @see WithIdentifier
+     * @deprecated I wrote it out of boredom, it’s of no use.
+     */
+    @Override
+    @Deprecated(since = "0.0.4")
+    public @NotNull Identifier getIdentifier() {
+        return Identifier.withNamespace(namespace,path);
+    }
+
+    /**
      * Create an identifier with the specified namespace.
      *
      * @param namespace the namespace, must match {@link #ALLOWED_NAMESPACE_CHARACTERS}.
@@ -126,7 +145,7 @@ public final class Identifier {
      * @since 0.0.1
      */
     @Contract("null, _ -> fail; !null, null -> fail")
-    public static @NonNull Identifier withNamespace(String namespace, String path) {
+    public static @NotNull Identifier withNamespace(String namespace, String path) {
         if (namespace == null) {
             assert false : "namespace must not be null!";
             throw new NullPointerException("namespace is null!");
@@ -161,7 +180,7 @@ public final class Identifier {
      * @since 0.0.1
      * @see #DEFAULT_NAMESPACE
      */
-    public static @NonNull Identifier withDefaultNamespace(String path) {
+    public static @NotNull Identifier withDefaultNamespace(String path) {
         return withNamespace(DEFAULT_NAMESPACE, path);
     }
 

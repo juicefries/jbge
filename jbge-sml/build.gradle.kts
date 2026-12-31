@@ -1,5 +1,6 @@
 plugins {
-    id("java")
+    java
+    `java-library`
 }
 
 group = "cn.jbge"
@@ -9,8 +10,7 @@ repositories {
 }
 
 dependencies {
-    implementation(project(":jbge-core"))
-    implementation("io.github.juicefries:fct-util:1.0.8")
+    api(project(":jbge-core"))
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

@@ -1,0 +1,8 @@
+{
+    "jbge:block" : {
+        "jbge:air" : "空气",
+        "jbge:grass" : "草方块",
+        "jbge:dirt" : "泥土",
+        "jbge:model_placeholder_block" : "模型占位方块"
+    }
+}

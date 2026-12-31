@@ -54,9 +54,12 @@ It is not part of the expected template and is not written back to the file; `Wi
 | `Class<?> getHandleType()` | Returns `Long.class`. |
 | `void free()` | Calls `LwjglContainer.free(window)` exactly once, enforced with CAS. |
 | `boolean isFree()` | Whether `free()` has been called. |
+| `void close()` | Marks the window as close-requested via CAS; it only sets the flag and does not destroy the window directly. The startup loop exits after observing the flag. |
+| `boolean isClose()` | Whether close has been requested. |
 | `static WindowHost check(Host host)` | A `null` `host` throws `NullPointerException`; a host that is not a `WindowHost` throws `IllegalArgumentException`; otherwise returns it. |
 
 The built-in function `FREE_WINDOW_HOST` calls `Event.free(window)` first, then `host.free()`.
+The built-in function `CLOSE_WINDOW_HOST` calls `close()`, leaving the close request to the startup loop.
 
 ## authors
 

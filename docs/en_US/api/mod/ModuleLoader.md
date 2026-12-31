@@ -13,7 +13,7 @@ The file is at `data/<loader id>/mod_loader.json`, inside a loader jar or provid
 ```json
 {
   "name": "DesktopModLoader",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "entrance": "cn.jbge.client.launcher.DesktopModLoader"
 }
 ```
@@ -50,7 +50,7 @@ Reads resources through `assets`, with `home` as the runtime directory, and retu
 
 - `new DesktopModLoader()`: `clientSide = true`, runs both `main` and `client` phases.
 - `new DesktopModLoader(boolean clientSide)`: specifies whether the `client` phase runs.
-- `CORE_MOD_ID` = `"java-block-game-engine"`, `MAIN_ENTRYPOINT` = `"main"`, `CLIENT_ENTRYPOINT` = `"client"`.
+- `CORE_MOD_ID` = `"jbge"`, `MAIN_ENTRYPOINT` = `"main"`, `CLIENT_ENTRYPOINT` = `"client"`.
 
 Behavior of `load(AssetsManager, Path)`:
 
@@ -58,7 +58,7 @@ Behavior of `load(AssetsManager, Path)`:
 2. Scans built-in mods: finds and reads each `data/<directory>/mod.json` through `assets.list("data")`.
 3. Scans external mods: reads `*.jar` files under `<home>/mods/`, sorted by file name; takes the first `data/<directory>/mod.json` in each jar after path sorting (a warning is logged when there are several). A `URLClassLoader` is created for each jar (parent is `DesktopModLoader`'s class loader) and registered in `assets`.
 4. The mod ID comes from `id` in the JSON; missing or duplicate IDs are rejected.
-5. Sorts by `depends.libs[].id`: the core mod `java-block-game-engine` must exist and is always first; the rest follow dependency order. A missing dependency or cycle throws `ModLoadException`. `ModInfo.order` is written from 0 in the resulting order.
+5. Sorts by `depends.libs[].id`: the core mod `jbge` must exist and is always first; the rest follow dependency order. A missing dependency or cycle throws `ModLoadException`. `ModInfo.order` is written from 0 in the resulting order.
 6. Runs all mods' `main` entry points (`ModInitializer`) first, then all `client` entry points (`ClientModInitializer`) when `clientSide` is `true`. Within a phase, mods run in mod order and entry points in array order. Entry classes are loaded with their jar's class loader (built-in mods use `DesktopModLoader`'s class loader).
 7. Mods without entry points are not initialized; mods declaring only `client` entry points are not initialized when `clientSide = false`.
 8. Returns `List<ModInfo>`; each `initialized` flag says whether an entry point was executed successfully.
@@ -74,14 +74,14 @@ After successful loading, the desktop host writes `<home>/mods/index.json` (only
   "schemaVersion": 1,
   "loader": {
     "name": "DesktopModLoader",
-    "version": "0.0.3",
+    "version": "0.0.4",
     "source": "builtin",
     "entrance": "cn.jbge.client.launcher.DesktopModLoader"
   },
   "mods": [
     {
-      "id": "java-block-game-engine",
-      "version": "0.0.3",
+      "id": "jbge",
+      "version": "0.0.4",
       "entrypoints": {
         "main": ["cn.jbge.JavaBlockGameEngine"]
       },

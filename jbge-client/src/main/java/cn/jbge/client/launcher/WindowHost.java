@@ -57,6 +57,7 @@ public final class WindowHost extends Host {
 
     public final long window;
     private final AtomicBoolean free = new AtomicBoolean(false);
+    private final AtomicBoolean close = new AtomicBoolean(false);
 
 
     private WindowHost(long window,Identifier identifier) {
@@ -104,8 +105,18 @@ public final class WindowHost extends Host {
     }
 
     @Override
+    public void close() {
+        close.compareAndSet(false,true);
+    }
+
+    @Override
     public boolean isFree() {
         return free.get();
+    }
+
+    @Override
+    public boolean isClose() {
+        return close.get();
     }
 
     private static void lwjglConfigAnalysis(LwjglConfig config) {

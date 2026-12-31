@@ -2,7 +2,7 @@
 
 If you need the Chinese version, see [中文](/docs/zh_CN/api/mod/ModuleIntroduction.md)
 
-This section describes the 0.0.3 mod API. `JBGE` itself also provides content as a mod.
+This section describes the 0.0.4 mod API. `JBGE` itself also provides content as a mod.
 
 Starting with 0.0.2, mods are split by entry points: a mod that declares a `main` entry point is initialized on both the server and the client, and a mod that declares a `client` entry point is initialized on the client only. A mod may declare both.
 
@@ -67,7 +67,7 @@ Descriptive fields such as `writtenName`, `authors` and `licenses` are currently
 ```json
 {
   "id": "example-mod",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "entrypoints": {
     "main": "org.example.ExampleMod",
     "client": ["org.example.ExampleClientMod"]

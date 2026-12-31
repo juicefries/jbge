@@ -42,7 +42,9 @@ public abstract class Host implements Registrable<Host> {
     public abstract Object getHandle();
     public abstract Class<?> getHandleType();
     public abstract void free();
+    public abstract void close();
     public abstract boolean isFree();
+    public abstract boolean isClose();
 
     @Override
     public Identifier getIdentifier() {

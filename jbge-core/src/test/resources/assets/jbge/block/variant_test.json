@@ -1,0 +1,16 @@
+{
+    "model_source" : "jbge:block/grass",
+    "variants" : {
+        "empty_object" : {},
+        "model_reference" : {
+            "model_source" : "jbge:block/grass"
+        },
+        "elements_override" : {
+            "model_source" : "jbge:block/grass",
+            "elements" : []
+        },
+        "self_reference" : {
+            "model_source" : "jbge:block/variant_test"
+        }
+    }
+}

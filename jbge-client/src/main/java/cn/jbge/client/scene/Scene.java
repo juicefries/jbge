@@ -25,6 +25,9 @@
 
 package cn.jbge.client.scene;
 
+import cn.jbge.api.Epb;
+
+@Epb(since = "0.0.4")
 public class Scene {
 
 

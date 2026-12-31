@@ -60,7 +60,7 @@ class ModLoadTest {
         assertEquals(2, mods.size(), "the engine and the client mod should be loaded from the class path");
 
         JsonObject core = mods.get(0).getAsJsonObject();
-        assertEquals("java-block-game-engine", core.get("id").getAsString(), "the core mod must be loaded first");
+        assertEquals("jbge", core.get("id").getAsString(), "the core mod must be loaded first");
         JsonArray coreMain = core.getAsJsonObject("entrypoints").getAsJsonArray("main");
         assertEquals("cn.jbge.JavaBlockGameEngine", coreMain.get(0).getAsString());
         assertTrue(core.get("initialized").getAsBoolean(), "the core mod should be initialized");

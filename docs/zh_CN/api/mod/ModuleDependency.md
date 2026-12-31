@@ -12,7 +12,7 @@
     "libs": [
       {
         "id": "example-lib",
-        "version": "0.0.3",
+        "version": "0.0.4",
         "schemaVersion": 1
       }
     ]
@@ -24,7 +24,7 @@
 
 ## 规则
 
-- 核心模组 `java-block-game-engine` 必须存在，并固定排在加载顺序第一位。
+- 核心模组 `jbge` 必须存在，并固定排在加载顺序第一位。
 - 其他模组按 `libs[].id` 的依赖关系排序。
 - 缺少依赖时加载失败，抛出 `ModLoadException`，错误信息列出缺失的依赖。
 - 依赖成环时加载失败，抛出 `ModLoadException`，错误信息列出剩余模组。

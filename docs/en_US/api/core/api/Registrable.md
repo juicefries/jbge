@@ -2,20 +2,20 @@
 
 If you need the Chinese version, see [中文](/docs/zh_CN/api/core/api/Registrable.md)
 
-`cn.jbge.api.Registrable<T>` (`@ApiStatus.Experimental`)
+`cn.jbge.api.Registrable<T>` (extends `WithIdentifier`)
 
-Interface for registrable objects. `RegistryKey.register(Registrable<T>)` reads these methods to perform registration.
+An interface for registrable objects. `RegistryKey.register(Registrable<T>)` reads `getIdentifier()` and `quote()` to perform registration.
 
 | Method | Description |
 | --- | --- |
-| `Identifier getIdentifier()` | The key used for registration. |
-| `T quote()` | The value actually registered in the table. |
-| `oneself()` | Returns `this` by default. |
+| `Identifier getIdentifier()` | Key used for registration, inherited from `WithIdentifier`. |
+| `T quote()` | The value actually stored in the registry; usually `this`, but may be another object. |
+| `default Registrable<T> oneself()` | Returns `this` by default. |
 
-[Host](../../client/api/Host.md) and [Publisher](../../client/event/Publisher.md) implement this interface.
+`getIdentifier()` should return a fixed field, preferably declared `final`. Implementations include `RegistryKey`, `Block`, `BlockGroup`, `BlockStateGroup`, `BlockModel`, `LanguageType`, `LanguageProvider`, `ConfigGroup`, `Publisher` and `Host`.
 
-## authors
+## Author
 
 DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### Date-2026-12-26
+##### Date-2026-12-31

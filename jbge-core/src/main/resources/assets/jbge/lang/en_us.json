@@ -1,0 +1,8 @@
+{
+    "jbge:block" : {
+        "jbge:air" : "air",
+        "jbge:grass" : "grass",
+        "jbge:dirt" : "dirt",
+        "jbge:model_placeholder_block" : "ModelPlaceholderBlock"
+    }
+}

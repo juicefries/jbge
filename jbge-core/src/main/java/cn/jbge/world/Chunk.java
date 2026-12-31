@@ -23,22 +23,15 @@
  *
  */
 
-package cn.jbge.client.api;
+package cn.jbge.world;
 
-public interface Lockable {
+import cn.jbge.api.Epb;
 
-    void lockout();
+@Epb(since = "0.0.4")
+public class Chunk {
 
-    default void checkLockout() {
-        if (!isLockout()) return;
-        throw new IllegalStateException("Currently locked!");
-    }
 
-    default void checkNotLocked() throws IllegalStateException {
-        if (isLockout()) return;
-        throw new IllegalStateException("Currently unlocked!");
-    }
 
-    boolean isLockout();
+
 
 }

@@ -1,6 +1,7 @@
 plugins {
     java
     application
+    `java-library`
 }
 
 group = "cn.jbge"
@@ -11,17 +12,11 @@ repositories {
 
 dependencies {
 
-    implementation(project(":jbge-core"))
-    implementation(project(":jbge-server"))
-
-    implementation("io.github.juicefries:fct-util:1.0.8") // 工具和第三方依赖
-    implementation("io.github.juicefries:fct-lwjgl:1.0.7.1") // LWJGL GLFW OpenGL stb
-
-    implementation("com.google.code.gson:gson:2.11.0") // 模组描述文件与索引的 JSON 解析
-
-    implementation("org.apache.logging.log4j:log4j-core:2.26.1")
-    implementation("org.apache.logging.log4j:log4j-jul:2.26.1")
-
+    api(project(":jbge-core"))
+    api(project(":jbge-server"))
+    api("io.github.juicefries:fct-lwjgl:1.0.8") // LWJGL GLFW OpenGL stb
+    api("org.apache.logging.log4j:log4j-core:2.26.1")
+    api("org.apache.logging.log4j:log4j-jul:2.26.1")
 
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")

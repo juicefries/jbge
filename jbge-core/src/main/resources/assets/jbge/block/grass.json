@@ -1,0 +1,30 @@
+{
+    "model_source" : "jbge:models/complete",
+    "textures" : {
+        "grass_top" : {
+            "path" : "jbge:block/base",
+            "type" : "base",
+            "texture" : "grass_top"
+        },
+        "grass_side" : {
+            "path" : "jbge:block/base",
+            "type" : "base",
+            "texture" : "grass_side"
+        },
+        "grass_bottom" : {
+            "path" : "jbge:block/base",
+            "type" : "base",
+            "texture" : "dirt"
+        },
+        "normal" : {
+            "path" : "jbge:block/normal",
+            "type" : "normal",
+            "texture" : "default"
+        }
+    },
+    "texture_variable" : [
+        {"top" : "#grass_top"},
+        {"bottom" : "#grass_bottom"},
+        {"all" : "#grass_side"}
+    ]
+}
