@@ -1,10 +1,37 @@
 /* JBGE website — documentation reader.
  * A small, dependency-free Markdown renderer plus the docs page controller.
- * Documentation lives in the main repository (juicefries/jbge) and is read
- * straight from a CDN, so the gh-pages branch never carries a docs copy.
- * The version picker is driven by assets/docs-index.json. */
+ * Current docs and their index live in the main repository (juicefries/jbge/docs):
+ * docs/index.json is the source of truth for released versions that ship an index.
+ * Older releases have no index in their tags, so their catalogue stays frozen in
+ * assets/docs-legacy.json; 0.0.1 is read from this branch's own docs/ directory. */
 (function () {
     'use strict';
+
+    var MAIN_REPO = 'juicefries/jbge';
+    var MAIN_REF = 'main';
+    var MAIN_INDEX_URLS = [
+        'https://cdn.jsdelivr.net/gh/' + MAIN_REPO + '@' + MAIN_REF + '/docs/index.json',
+        'https://raw.githubusercontent.com/' + MAIN_REPO + '/' + MAIN_REF + '/docs/index.json'
+    ];
+    var LEGACY_INDEX_URL = 'assets/docs-legacy.json';
+    var LEGACY_SOURCES = {
+        '0.0.4': {
+            source: 'https://cdn.jsdelivr.net/gh/juicefries/jbge@V0.0.4/docs',
+            fallback: 'https://raw.githubusercontent.com/juicefries/jbge/V0.0.4/docs'
+        },
+        '0.0.3': {
+            source: 'https://cdn.jsdelivr.net/gh/juicefries/jbge@V0.0.3/docs',
+            fallback: 'https://raw.githubusercontent.com/juicefries/jbge/V0.0.3/docs'
+        },
+        '0.0.2': {
+            source: 'https://cdn.jsdelivr.net/gh/juicefries/jbge@V0.0.2/docs',
+            fallback: 'https://raw.githubusercontent.com/juicefries/jbge/V0.0.2/docs'
+        },
+        '0.0.1': {
+            source: 'docs',
+            fallback: ''
+        }
+    };
 
     function T(key) {
         return (window.JBGE_I18N && window.JBGE_I18N.t(key)) || key;
@@ -341,6 +368,7 @@
     var metaBox = document.getElementById('doc-meta');
 
     var state = { index: null, version: null, lang: null, path: null };
+    var docRequestId = 0;
     var treeState = {};
     var docCache = {};
     var searchIndexCache = {};
@@ -443,6 +471,17 @@
         return base ? base + '/' + langId + '/' + path : null;
     }
 
+    function sourceLabel(version) {
+        var raw = versionSource(version);
+        if (!raw) return T('docs.sourceMain');
+        if (!/^https?:\/\//i.test(raw)) return T('docs.sourceLocal');
+        var cdn = /@([^/]+)\/docs\/?$/.exec(raw);
+        var rawRef = /\/jbge\/([^/]+)\/docs\/?$/.exec(raw);
+        var ref = (cdn && cdn[1]) || (rawRef && rawRef[1]) || MAIN_REF;
+        if (!ref || ref === MAIN_REF) return T('docs.sourceMain');
+        return T('docs.sourceTag').replace('{tag}', ref);
+    }
+
     var FETCH_TIMEOUT_MS = 10000;
 
     function fetchText(url, timeoutMs) {
@@ -461,6 +500,118 @@
             if (timer) clearTimeout(timer);
             if (err && err.name === 'AbortError') throw new Error('timeout');
             throw new Error((err && err.message) || 'fetch failed');
+        });
+    }
+
+    function getMainBaseOverride() {
+        var raw = null;
+        try {
+            raw = new URLSearchParams(window.location.search).get('mainBase');
+        } catch (e) { /* ignore */ }
+        if (!raw && window.JBGE_MAIN_BASE) raw = window.JBGE_MAIN_BASE;
+        return raw ? String(raw).replace(/\/+$/, '') : '';
+    }
+
+    function fetchFirstText(urls) {
+        var index = 0;
+        function attempt() {
+            if (index >= urls.length) return Promise.reject(new Error('all sources failed'));
+            var url = urls[index];
+            index += 1;
+            return fetchText(url).catch(function (err) {
+                if (index < urls.length) return attempt();
+                throw err;
+            });
+        }
+        return attempt();
+    }
+
+    function copyObject(value) {
+        var out = {};
+        if (!value || typeof value !== 'object') return out;
+        Object.keys(value).forEach(function (key) { out[key] = value[key]; });
+        return out;
+    }
+
+    function normalizeLegacyVersion(version) {
+        var copy = copyObject(version);
+        var known = LEGACY_SOURCES[String(copy.id || '')];
+        if (known) {
+            if (!copy.source && known.source) copy.source = known.source;
+            if (!copy.fallback && known.fallback) copy.fallback = known.fallback;
+        }
+        return copy;
+    }
+
+    /*
+     * The main repo only ships an index for versions from 0.0.5 onward. Older
+     * tags have no index, so their frozen catalogue is merged after the main
+     * one. A version id present in both is owned by the main index.
+     */
+    function mergeIndexes(mainIndex, legacyIndex) {
+        var main = mainIndex && typeof mainIndex === 'object' ? mainIndex : null;
+        var legacy = legacyIndex && typeof legacyIndex === 'object' ? legacyIndex : null;
+        var defaultSource = 'https://cdn.jsdelivr.net/gh/' + MAIN_REPO + '@' + MAIN_REF + '/docs';
+        var defaultFallback = 'https://raw.githubusercontent.com/' + MAIN_REPO + '/' + MAIN_REF + '/docs';
+        var previewBase = getMainBaseOverride();
+        if (previewBase) {
+            defaultSource = previewBase + '/docs';
+            defaultFallback = previewBase + '/docs';
+        }
+
+        var versions = [];
+        var seen = {};
+        function push(version) {
+            if (!version || typeof version !== 'object' || !version.id) return;
+            var id = String(version.id);
+            if (seen[id]) return;
+            seen[id] = true;
+            versions.push(version);
+        }
+
+        if (main && Array.isArray(main.versions)) {
+            main.versions.forEach(function (version) { push(copyObject(version)); });
+        }
+        if (legacy && Array.isArray(legacy.versions)) {
+            legacy.versions.forEach(function (version) { push(normalizeLegacyVersion(version)); });
+        }
+
+        var topSource = previewBase ? previewBase + '/docs' : ((main && main.source) || defaultSource);
+        var topFallback = previewBase ? previewBase + '/docs' : ((main && main.fallback) || defaultFallback);
+        return {
+            schemaVersion: (main && main.schemaVersion) || 1,
+            repo: (main && main.repo) || MAIN_REPO,
+            ref: (main && main.ref) || MAIN_REF,
+            source: topSource,
+            fallback: topFallback,
+            versions: versions
+        };
+    }
+
+    function loadDocsIndex() {
+        var mainUrls = [];
+        var previewBase = getMainBaseOverride();
+        if (previewBase) {
+            mainUrls.push(previewBase + '/docs/index.json');
+        } else {
+            mainUrls = MAIN_INDEX_URLS.slice();
+        }
+        var mainTask = fetchFirstText(mainUrls).then(function (text) {
+            return JSON.parse(text);
+        }).catch(function (err) {
+            if (window.console && console.warn) console.warn('JBGE docs: main index unavailable, using legacy catalogue only.', err);
+            return null;
+        });
+        var legacyTask = fetchText(LEGACY_INDEX_URL).then(function (text) {
+            return JSON.parse(text);
+        }).catch(function (err) {
+            if (window.console && console.warn) console.warn('JBGE docs: legacy index unavailable.', err);
+            return null;
+        });
+        return Promise.all([mainTask, legacyTask]).then(function (results) {
+            var index = mergeIndexes(results[0], results[1]);
+            if (!index.versions.length) throw new Error('no documentation index available');
+            return index;
         });
     }
 
@@ -878,7 +1029,7 @@
 
     function renderLangs(version) {
         if (!langBox || !version) return;
-        var active = docLangOf(siteLang());
+        var active = state.lang || docLangOf(siteLang());
         langBox.innerHTML = (version.langs || []).map(function (l) {
             return '<button type="button" data-lang="' + escAttr(l.id) + '"' +
                 (l.id === active ? ' class="active"' : '') + '>' + esc(l.label) + '</button>';
@@ -916,19 +1067,20 @@
         var html = '';
         lang.groups.forEach(function (g, gi) {
             var open = !!bucket.open[gi];
-            html += '<div class="tree-group' + (open ? ' open' : '') + '">';
-            html += '<button type="button" class="tree-group-title" data-group="' + gi + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-                '<span class="tree-caret" aria-hidden="true">▸</span>' +
+            html += '<div class="tree-group' + (open ? ' open' : '') + '" data-group="' + gi + '">';
+            html += '<button type="button" class="tree-group-title" data-group="' + gi + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="tree-items-' + gi + '">' +
+                '<span class="tree-caret" aria-hidden="true"></span>' +
                 '<span class="tree-group-name">' + esc(g.title) + '</span>' +
                 '<span class="tree-count">' + g.items.length + '</span>' +
                 '</button>';
-            html += '<div class="tree-items"' + (open ? '' : ' hidden') + '>';
+            html += '<div class="tree-items" id="tree-items-' + gi + '" aria-hidden="' + (open ? 'false' : 'true') + '">' +
+                '<div class="tree-items-inner">';
             g.items.forEach(function (it) {
                 var active = (it.path === state.path) ? ' active' : '';
                 html += '<a class="tree-item' + active + '" href="#/' + escAttr(version.id) + '/' +
                     escAttr(langId) + '/' + escAttr(it.path) + '">' + esc(it.title) + '</a>';
             });
-            html += '</div></div>';
+            html += '</div></div></div>';
         });
         sidebarNav.innerHTML = html;
     }
@@ -1027,6 +1179,7 @@
     }
 
     function showDoc(version, langId, path) {
+        var requestId = ++docRequestId;
         state.version = version.id;
         state.lang = langId;
         state.path = path;
@@ -1038,10 +1191,10 @@
 
         if (metaBox) {
             metaBox.innerHTML =
-                '<span>v' + esc(version.id) + ' · ' + esc(langId) + '</span>' +
-                '<span>' + esc(path) + '</span>' +
+                '<span class="doc-meta-version">v' + esc(version.id) + ' · ' + esc(langId) + '</span>' +
+                '<span class="doc-meta-path">' + esc(path) + '</span>' +
                 '<span class="doc-source" title="' + escAttr(T('docs.source')) + '">' +
-                (version.source && !/^https?:/i.test(version.source) ? 'local' : 'GitHub main') + '</span>';
+                esc(sourceLabel(version)) + '</span>';
         }
 
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -1051,6 +1204,7 @@
 
         loadDocCached(version, langId, path)
             .then(function (text) {
+                if (requestId !== docRequestId) return;
                 var found = findDoc(version, langId, path);
                 if (article) {
                     article.innerHTML = '<div class="md">' + renderMarkdown(text) + '</div>';
@@ -1067,6 +1221,7 @@
                 }
             })
             .catch(function (err) {
+                if (requestId !== docRequestId) return;
                 showError(T('docs.error') + docUrl(version, langId, path) + ' (' + err.message + ')');
                 if (tocBox) tocBox.innerHTML = '';
                 if (pagerBox) pagerBox.innerHTML = '';
@@ -1088,6 +1243,15 @@
         }
         if (!lang) return;
         var path = parsed ? parsed.path : null;
+        /*
+         * 0.0.1 is the only legacy version kept in this branch (docs/.../0.0.1).
+         * Earlier links omitted the version directory, so redirect those paths
+         * to the archived copy instead of falling back to the first page.
+         */
+        if (path && version.id === '0.0.1' && path.indexOf('api/mod/') === 0 && path.indexOf('api/mod/0.0.1/') !== 0) {
+            var legacyPath = 'api/mod/0.0.1/' + path.slice('api/mod/'.length);
+            if (findDoc(version, lang, legacyPath)) path = legacyPath;
+        }
         var found = path ? findDoc(version, lang, path) : null;
         if (!found) {
             var fd = firstDoc(version, lang);
@@ -1170,7 +1334,15 @@
                 var bucket = treeState[version.id + '|' + langId];
                 if (!bucket) return;
                 bucket.open[idx] = !bucket.open[idx];
-                renderTree(version, langId);
+                var group = btn.closest ? btn.closest('.tree-group') : null;
+                if (group) {
+                    group.classList.toggle('open', bucket.open[idx]);
+                    btn.setAttribute('aria-expanded', bucket.open[idx] ? 'true' : 'false');
+                    var items = group.querySelector('.tree-items');
+                    if (items) items.setAttribute('aria-hidden', bucket.open[idx] ? 'false' : 'true');
+                } else {
+                    renderTree(version, langId);
+                }
             });
         }
         if (downloadBtn) {
@@ -1186,19 +1358,13 @@
     }
 
     function boot() {
-        fetch('assets/docs-index.json', { cache: 'no-cache' })
-            .then(function (res) {
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                return res.json();
-            })
-            .then(function (index) {
-                state.index = index;
-                bind();
-                route();
-            })
-            .catch(function (err) {
-                showError(T('docs.error') + 'assets/docs-index.json (' + err.message + ')');
-            });
+        loadDocsIndex().then(function (index) {
+            state.index = index;
+            bind();
+            route();
+        }).catch(function (err) {
+            showError(T('docs.error') + 'docs/index.json / ' + LEGACY_INDEX_URL + ' (' + err.message + ')');
+        });
     }
 
     if (document.readyState === 'loading') {

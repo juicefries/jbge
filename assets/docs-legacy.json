@@ -8,6 +8,8 @@
       "id": "0.0.4",
       "label": "0.0.4",
       "available": true,
+      "source": "https://cdn.jsdelivr.net/gh/juicefries/jbge@V0.0.4/docs",
+      "fallback": "https://raw.githubusercontent.com/juicefries/jbge/V0.0.4/docs",
       "langs": [
         {
           "id": "zh_CN",

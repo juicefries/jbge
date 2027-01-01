@@ -6,8 +6,8 @@
     <title data-i18n="title.licenses">依赖和许可证 · JBGE</title>
     <meta name="description" content="JBGE 使用的第三方组件、字体及其许可证全文。">
     <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="assets/site.css?v=2026123118">
-<script src="assets/i18n.js?v=2026123118"></script>
+<link rel="stylesheet" href="assets/site.css?v=2027010101">
+<script src="assets/i18n.js?v=2027010101"></script>
 </head>
 <body>
 
@@ -30,14 +30,15 @@
     </div>
 </header>
 
-<main class="container">
+<main class="container licenses-page">
     <div class="page-head">
         <h1 data-i18n="lic.title">依赖和许可证</h1>
         <p data-i18n="lic.intro">
-            JBGE 靠一堆开源项目才跑得起来。这里列了些随分发发出去的东西，点开就能看许可证全文；
-            字体单独放。项目本身是 MIT。
+            JBGE 用到了很多开源项目。下面这份列表和许可证全文都直接读取自主仓库的 NOTICE 与 licenses/，本站不再保存副本；字体单独列出。项目本身使用 MIT 许可证。
         </p>
     </div>
+
+    <div class="license-status" id="license-status" role="status" aria-live="polite"></div>
 
     <div class="section-head" style="margin-top:40px">
         <h2 data-i18n="lic.deps.title">用到的库</h2>
@@ -53,7 +54,7 @@
 
     <div class="note-box">
         <b data-i18n="lic.note.title">项目自己的许可证</b><br>
-        <span data-i18n-html="lic.note.body">JBGE 以 MIT License 发布，全文看 <a href="LICENSE">LICENSE</a>；第三方声明看 <a href="NOTICE">NOTICE</a>。</span>
+        <span data-i18n-html="lic.note.body">JBGE 以 MIT License 发布，全文看 <a href="https://github.com/juicefries/jbge/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>；第三方声明看 <a href="https://github.com/juicefries/jbge/blob/main/NOTICE" target="_blank" rel="noopener">NOTICE</a>。</span>
     </div>
 </main>
 
@@ -61,9 +62,9 @@
     <div class="container">
         <span>© 2026 juicefries</span>
         <span class="sep">·</span>
-        <a href="LICENSE" data-i18n="footer.mit">MIT License</a>
+        <a href="https://github.com/juicefries/jbge/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="footer.mit">MIT License</a>
         <span class="sep">·</span>
-        <a href="NOTICE" data-i18n="footer.notice">第三方声明</a>
+        <a href="https://github.com/juicefries/jbge/blob/main/NOTICE" target="_blank" rel="noopener" data-i18n="footer.notice">第三方声明</a>
         <div class="right">
             <a href="./" data-i18n="nav.home">首页</a>
             <a href="docs.html" data-i18n="footer.docs">文档</a>
@@ -78,6 +79,36 @@
 <script>
 (function () {
     'use strict';
+
+    var REPO = 'juicefries/jbge';
+    var REF = 'main';
+    var RAW_BASE = 'https://raw.githubusercontent.com/' + REPO + '/' + REF;
+    var CDN_BASE = 'https://cdn.jsdelivr.net/gh/' + REPO + '@' + REF;
+    var TREE_API = 'https://api.github.com/repos/' + REPO + '/git/trees/' + REF + '?recursive=1';
+    var GITHUB_TREE = 'https://github.com/' + REPO + '/tree/' + REF + '/licenses';
+    var GITHUB_NOTICE = 'https://github.com/' + REPO + '/blob/' + REF + '/NOTICE';
+    var TIMEOUT_MS = 12000;
+
+    /*
+     * NOTICE is the dynamic list of dependencies/fonts. The map below only
+     * disambiguates license file paths for well-known entries; new entries are
+     * matched against the licenses/ tree from the GitHub API automatically.
+     */
+    var KNOWN_PATHS = {
+        fctutil: 'licenses/fct-util/LICENSE',
+        fctlwjgl: 'licenses/fct-lwjgl/LICENSE',
+        apachelog4j2: 'licenses/log4j-api/LICENSE.txt',
+        googlegson: 'licenses/gson/LICENSE',
+        errorproneannotations: 'licenses/error_prone_annotations/LICENSE.txt',
+        junit: 'licenses/junit/EPL-2.0.txt',
+        jetbrainsjavaannotations: 'licenses/jetbrains-annotations/LICENSE.txt',
+        jspecify: 'licenses/jspecify/LICENSE.txt',
+        joml: 'licenses/joml/LICENSE',
+        lightweightjavagamelibrary: 'licenses/lwjgl/LICENSE.md',
+        jetbrainsmono: 'licenses/JetBrainsMono/OFL.txt',
+        lxgwwenkaimono: 'licenses/LXGWWenKaiMonoGBScreen/OFL.txt',
+        sourcehansans: 'licenses/SourceHanSansSC-Regular/LICENSE.txt'
+    };
 
     function T(key) {
         return (window.JBGE_I18N && window.JBGE_I18N.t(key)) || key;
@@ -94,109 +125,231 @@
         return esc(s).replace(/"/g, '&quot;');
     }
 
-    var DEPS = [
-        {
-            name: 'fct-util', version: '1.0.9', url: 'https://github.com/juicefries/FCT',
-            license: 'MIT License', copyright: 'Copyright (c) 2026 juicefries',
-            file: 'licenses/fct-util/LICENSE'
-        },
-        {
-            name: 'fct-lwjgl', version: '1.0.8', url: 'https://github.com/juicefries/FCT',
-            license: 'MIT License', copyright: 'Copyright (c) 2026 juicefries',
-            file: 'licenses/fct-lwjgl/LICENSE'
-        },
-        {
-            name: 'Apache Log4j 2', version: '2.26.1', url: 'https://logging.apache.org/log4j/',
-            license: 'Apache License 2.0', copyright: 'Copyright The Apache Software Foundation',
-            file: 'licenses/log4j-api/LICENSE.txt'
-        },
-        {
-            name: 'Google Gson', version: '2.11.0', url: 'https://github.com/google/gson',
-            license: 'Apache License 2.0', copyright: 'Copyright Google Inc.',
-            file: 'licenses/gson/LICENSE'
-        },
-        {
-            name: 'Error Prone Annotations', version: '2.27.0', url: 'https://github.com/google/error-prone',
-            license: 'Apache License 2.0', copyright: 'Copyright The Error Prone Authors',
-            file: 'licenses/error_prone_annotations/LICENSE.txt'
-        },
-        {
-            name: 'JUnit', version: '6.0.0', url: 'https://junit.org/',
-            license: 'Eclipse Public License 2.0', copyright: 'Copyright (c) JUnit Team',
-            file: 'licenses/junit/EPL-2.0.txt'
-        },
-        {
-            name: 'JetBrains Java Annotations', version: '26.0.2', url: 'https://github.com/JetBrains/java-annotations',
-            license: 'Apache License 2.0', copyright: 'Copyright JetBrains s.r.o.',
-            file: 'licenses/jetbrains-annotations/LICENSE.txt'
-        },
-        {
-            name: 'JSpecify', version: '1.0.0', url: 'https://github.com/jspecify/jspecify',
-            license: 'Apache License 2.0', copyright: 'Copyright The JSpecify Authors',
-            file: 'licenses/jspecify/LICENSE.txt'
-        },
-        {
-            name: 'JOML', version: '1.10.9', url: 'https://joml-ci.github.io/JOML/',
-            license: 'MIT License', copyright: 'Copyright (c) 2015-2026 JOML',
-            file: 'licenses/joml/LICENSE'
-        },
-        {
-            name: 'Lightweight Java Game Library (LWJGL)', version: '3.4.3', url: 'https://www.lwjgl.org/',
-            license: 'BSD 3-Clause License', copyright: 'Copyright (c) 2012-present Lightweight Java Game Library',
-            file: 'licenses/lwjgl/LICENSE.md'
-        }
-    ];
+    function norm(value) {
+        return String(value || '')
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '');
+    }
 
-    var FONTS = [
-        {
-            name: 'JetBrains Mono', version: '', url: 'https://github.com/JetBrains/JetBrainsMono',
-            license: 'SIL OFL 1.1', copyright: 'JetBrains',
-            file: 'licenses/JetBrainsMono/OFL.txt'
-        },
-        {
-            name: 'LXGW WenKai Mono', version: '', url: 'https://github.com/lxgw/LxgwWenKai',
-            license: 'SIL OFL 1.1', copyright: 'LXGW · 霞鹜文楷',
-            file: 'licenses/LXGWWenKaiMonoGBScreen/OFL.txt'
-        },
-        {
-            name: 'Source Han Sans', version: '', url: 'https://github.com/adobe-fonts/source-han-sans',
-            license: 'SIL OFL 1.1', copyright: 'Adobe',
-            file: 'licenses/SourceHanSansSC-Regular/LICENSE.txt'
+    function cleanName(name) {
+        return String(name || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function fetchWithTimeout(url, options) {
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = null;
+        var opts = { cache: 'no-cache' };
+        if (options) {
+            Object.keys(options).forEach(function (key) { opts[key] = options[key]; });
         }
-    ];
+        if (controller) {
+            opts.signal = controller.signal;
+            timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+        }
+        return fetch(url, opts).then(function (res) {
+            if (timer) clearTimeout(timer);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.text();
+        }, function (err) {
+            if (timer) clearTimeout(timer);
+            if (err && err.name === 'AbortError') throw new Error('timeout');
+            throw err;
+        });
+    }
+
+    function fetchMainText(path) {
+        var urls = [RAW_BASE + '/' + path, CDN_BASE + '/' + path];
+        var index = 0;
+        function attempt() {
+            return fetchWithTimeout(urls[index]).catch(function (err) {
+                index += 1;
+                if (index < urls.length) return attempt();
+                throw err;
+            });
+        }
+        return attempt();
+    }
+
+    function fetchLicenseTree() {
+        var cacheKey = 'jbge-lic-tree-v1';
+        try {
+            var saved = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+            if (saved && saved.expiresAt > Date.now() && Array.isArray(saved.paths)) {
+                return Promise.resolve(saved.paths);
+            }
+        } catch (e) { /* ignore */ }
+        return fetchWithTimeout(TREE_API, { headers: { 'Accept': 'application/vnd.github+json' } })
+            .then(function (text) {
+                var data = JSON.parse(text);
+                var paths = (data.tree || []).filter(function (item) {
+                    return item && item.type === 'blob' && /^licenses\//.test(String(item.path || ''));
+                }).map(function (item) { return item.path; });
+                try {
+                    sessionStorage.setItem(cacheKey, JSON.stringify({ expiresAt: Date.now() + 3600000, paths: paths }));
+                } catch (e) { /* ignore */ }
+                return paths;
+            })
+            .catch(function () { return null; });
+    }
+
+    function parseNotice(text) {
+        var lines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+        var groups = { libs: [], fonts: [] };
+        var target = groups.libs;
+        var current = null;
+
+        function flush() {
+            if (!current || !current.length) { current = null; return; }
+            var titleLine = current[0] || '';
+            var match = titleLine.match(/^(.*?)\s+v?(\d+(?:\.\d+)+(?:[-+][\w.-]+)?)\s*$/);
+            var entry = {
+                name: match ? match[1] : titleLine,
+                version: match ? match[2] : '',
+                url: '',
+                license: '',
+                copyright: ''
+            };
+            current.slice(1).forEach(function (line) {
+                if (/^https?:\/\//i.test(line)) entry.url = line;
+                else if (/^License:\s*/i.test(line)) entry.license = line.replace(/^License:\s*/i, '').trim();
+                else if (/^Copyright\b/i.test(line)) entry.copyright = line;
+            });
+            target.push(entry);
+            current = null;
+        }
+
+        lines.forEach(function (rawLine) {
+            var line = rawLine.replace(/\s+$/, '');
+            if (!line.trim()) { flush(); return; }
+            if (!/^\s/.test(line)) {
+                flush();
+                target = /^fonts?\b/i.test(line.trim()) ? groups.fonts : groups.libs;
+                return;
+            }
+            if (!current) current = [];
+            current.push(line.trim());
+        });
+        flush();
+        return groups;
+    }
+
+    function licenseFilesByFolder(paths) {
+        var folders = {};
+        (paths || []).forEach(function (path) {
+            var match = /^licenses\/([^/]+)\/(.+)$/.exec(path);
+            if (!match) return;
+            var folder = match[1];
+            if (!folders[folder]) folders[folder] = [];
+            folders[folder].push(match[2]);
+        });
+        return folders;
+    }
+
+    function pickFile(files) {
+        var preferred = ['LICENSE', 'LICENSE.txt', 'LICENSE.md', 'COPYING', 'COPYING.txt'];
+        for (var i = 0; i < preferred.length; i += 1) {
+            if (files.indexOf(preferred[i]) >= 0) return preferred[i];
+        }
+        return files.slice().sort()[0] || '';
+    }
+
+    function chooseLicensePath(entry, treePaths) {
+        var key = norm(cleanName(entry.name));
+        if (KNOWN_PATHS[key]) return KNOWN_PATHS[key];
+        if (!treePaths || !treePaths.length) return '';
+        var folders = licenseFilesByFolder(treePaths);
+        var title = cleanName(entry.name).toLowerCase();
+        var titleTokens = title.split(/[^a-z0-9]+/).filter(function (t) { return t && !/^\d+$/.test(t); });
+        var fullNorm = norm(entry.name);
+        var best = null;
+        Object.keys(folders).sort().forEach(function (folder) {
+            var folderNorm = norm(folder);
+            if (!folderNorm) return;
+            var dirTokens = String(folder)
+                .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+                .toLowerCase()
+                .split(/[^a-z0-9]+/)
+                .filter(function (t) { return t && !/^\d+$/.test(t); });
+            var overlap = 0;
+            dirTokens.forEach(function (t) {
+                if (titleTokens.indexOf(t) >= 0) overlap += 1;
+            });
+            var score = overlap * 20;
+            if (fullNorm.indexOf(folderNorm) >= 0 || folderNorm.indexOf(fullNorm) >= 0) score += 60;
+            if (score > 0 && (!best || score > best.score)) {
+                var file = pickFile(folders[folder]);
+                if (file) best = { score: score, path: 'licenses/' + folder + '/' + file };
+            }
+        });
+        return best ? best.path : '';
+    }
 
     var updaters = [];
+    var lastStatus = { kind: 'loading', message: '' };
 
-    function makeCard(dep) {
+    function setStatus(kind, message) {
+        lastStatus = { kind: kind, message: message || '' };
+        var box = document.getElementById('license-status');
+        if (!box) return;
+        box.className = 'license-status' + (kind ? ' ' + kind : '');
+        if (kind === 'loading') {
+            box.textContent = T('lic.listLoading');
+        } else if (kind === 'error') {
+            box.innerHTML = esc(T('lic.listError')) + ' ' + esc(message || '') +
+                ' <a href="' + escAttr(GITHUB_NOTICE) + '" target="_blank" rel="noopener">NOTICE</a>';
+        } else if (kind === 'empty') {
+            box.textContent = T('lic.listEmpty');
+        } else {
+            box.textContent = '';
+        }
+    }
+
+    function makeCard(dep, licensePath) {
         var div = document.createElement('div');
         div.className = 'license-card';
+        var meta = [];
+        if (dep.copyright) meta.push('<span>' + esc(dep.copyright) + '</span>');
+        if (dep.url) {
+            meta.push('<a href="' + escAttr(dep.url) + '" target="_blank" rel="noopener">' + esc(dep.url) + '</a>');
+        }
         div.innerHTML =
             '<div class="lic-top">' +
             '<h3>' + esc(dep.name) + '</h3>' +
             (dep.version ? '<span class="ver">' + esc(dep.version) + '</span>' : '') +
-            '<span class="lic-tag">' + esc(dep.license) + '</span>' +
+            (dep.license ? '<span class="lic-tag">' + esc(dep.license) + '</span>' : '') +
             '</div>' +
-            '<p class="lic-meta">' + esc(dep.copyright) + ' · ' +
-            '<a href="' + escAttr(dep.url) + '" target="_blank" rel="noopener">' + esc(dep.url) + '</a></p>' +
-            '<div class="lic-actions"><button class="link-btn" type="button"></button></div>' +
-            '<pre class="license-text"></pre>';
+            (meta.length ? '<p class="lic-meta">' + meta.join(' · ') + '</p>' : '') +
+            '<div class="lic-actions"></div>';
 
-        var btn = div.querySelector('.link-btn');
-        var pre = div.querySelector('.license-text');
+        var actions = div.querySelector('.lic-actions');
+        if (!licensePath) {
+            actions.innerHTML = '<a class="link-btn" href="' + escAttr(GITHUB_TREE) + '" target="_blank" rel="noopener">' +
+                esc(T('lic.unmapped')) + '</a>';
+            return div;
+        }
+
+        var button = document.createElement('button');
+        button.className = 'link-btn';
+        button.type = 'button';
+        actions.appendChild(button);
+        var pre = document.createElement('pre');
+        pre.className = 'license-text';
+        div.appendChild(pre);
         var state = 'idle';
         var loaded = false;
 
         function paint() {
-            if (state === 'loading') btn.textContent = T('lic.loading');
-            else if (state === 'open' && loaded) btn.textContent = T('lic.hide');
-            else if (state === 'error') btn.textContent = T('lic.retry');
-            else btn.textContent = T('lic.read');
+            if (state === 'loading') button.textContent = T('lic.loading');
+            else if (state === 'open' && loaded) button.textContent = T('lic.hide');
+            else if (state === 'error') button.textContent = T('lic.retry');
+            else button.textContent = T('lic.read');
         }
-
         updaters.push(paint);
         paint();
 
-        btn.addEventListener('click', function () {
+        button.addEventListener('click', function () {
             if (state === 'open') {
                 state = 'idle';
                 pre.classList.remove('open');
@@ -212,37 +365,56 @@
             if (state === 'loading') return;
             state = 'loading';
             paint();
-            fetch(dep.file, { cache: 'no-cache' })
-                .then(function (res) {
-                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                    return res.text();
-                })
-                .then(function (text) {
-                    pre.textContent = text;
-                    pre.classList.add('open');
-                    loaded = true;
-                    state = 'open';
-                    paint();
-                })
-                .catch(function (err) {
-                    pre.textContent = T('lic.fail') + ' ' + dep.file + ' (' + err.message + ')';
-                    pre.classList.add('open');
-                    state = 'error';
-                    paint();
-                });
+            fetchMainText(licensePath).then(function (text) {
+                pre.textContent = text;
+                pre.classList.add('open');
+                loaded = true;
+                state = 'open';
+                paint();
+            }).catch(function (err) {
+                pre.textContent = T('lic.fail') + ' ' + licensePath + ' (' + err.message + ')';
+                pre.classList.add('open');
+                state = 'error';
+                paint();
+            });
         });
-
         return div;
     }
 
-    var depGrid = document.getElementById('dep-grid');
-    DEPS.forEach(function (d) { depGrid.appendChild(makeCard(d)); });
+    function renderLicenses(noticeText, treePaths) {
+        var parsed = parseNotice(noticeText);
+        var depGrid = document.getElementById('dep-grid');
+        var fontGrid = document.getElementById('font-grid');
+        depGrid.innerHTML = '';
+        fontGrid.innerHTML = '';
+        parsed.libs.forEach(function (dep) {
+            depGrid.appendChild(makeCard(dep, chooseLicensePath(dep, treePaths)));
+        });
+        parsed.fonts.forEach(function (font) {
+            fontGrid.appendChild(makeCard(font, chooseLicensePath(font, treePaths)));
+        });
+        return parsed.libs.length + parsed.fonts.length;
+    }
 
-    var fontGrid = document.getElementById('font-grid');
-    FONTS.forEach(function (f) { fontGrid.appendChild(makeCard(f)); });
+    var noticeTask = fetchMainText('NOTICE').then(function (text) {
+        return { text: text };
+    }, function (err) {
+        return { error: err };
+    });
+    var treeTask = fetchLicenseTree();
+
+    Promise.all([noticeTask, treeTask]).then(function (results) {
+        if (results[0].error) throw results[0].error;
+        var count = renderLicenses(results[0].text, results[1]);
+        if (!count) setStatus('empty', '');
+        else setStatus('', '');
+    }).catch(function (err) {
+        setStatus('error', (err && err.message) || 'fetch failed');
+    });
 
     document.addEventListener('jbge:lang', function () {
-        updaters.forEach(function (p) { p(); });
+        updaters.forEach(function (paint) { paint(); });
+        if (lastStatus.kind) setStatus(lastStatus.kind, lastStatus.message);
     });
 })();
 </script>
