@@ -1,23 +1,27 @@
 {
-  "schemaVersion" : 1,
-  "id" : "jbge-client",
-  "writtenName" : "JBGE-Client",
-  "abbreviation" : ["jbge-client","client"],
-  "version" : "${version}",
-  "description": ["JBGE's client-side mod, used to provide client-related resources."],
-  "authors" : ["juicefries"],
-  "contact": {
-    "homepage" : "https://jbge.cn/",
-    "sources" : "https://github.com/juicefries/jbge"
-  },
-  "licenses" : {
-    "license" : "MIT"
-  },
-  "entrypoints" : {
-    "client" : "cn.jbge.client.Client"
-  },
-  "depends" : {
-    "jbge" : "~0.0.2",
-    "java": ">=25"
-  }
+    "schemaVersion" : 1,
+    "id" : "jbge-client",
+    "writtenName" : "JBGE-Client",
+    "abbreviation" : ["jbge-client", "client"],
+    "version" : "${version}",
+    "description" : ["JBGE's client-side mod, used to provide client-related resources."],
+    "authors" : ["juicefries"],
+    "contact" : {
+        "homepage" : "https://jbge.cn/",
+        "sources" : "https://github.com/juicefries/jbge"
+    },
+    "licenses" : {
+        "license" : "MIT"
+    },
+    "environment" : "client",
+    "entrypoints" : {
+        "client" : "cn.jbge.client.Client"
+    },
+    "depends" : {
+        "jbge" : {
+            "version" : "${version}",
+            "compatible_version" : ["${compatibles}"]
+        },
+        "java" : ">=${java}"
+    }
 }

@@ -1,8 +1,8 @@
 {
-  "name" : "DesktopModLoader",
+  "name" : "JBGE Default Mod Loader",
   "authors" : ["juicefries"],
   "version" : "${version}",
-  "description" : "JBGE's default desktop resource loader.",
+  "description" : "JBGE's default mod loader for the desktop client, also usable as the server-host loader.",
   "licenses" : {
     "license" : "MIT"
   },

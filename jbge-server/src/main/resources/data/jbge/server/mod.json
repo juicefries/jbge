@@ -1,0 +1,27 @@
+{
+    "schemaVersion" : 1,
+    "id" : "jbge-server",
+    "writtenName" : "JBGE-Server",
+    "abbreviation" : ["server"],
+    "version" : "${version}",
+    "description": ["The server-side mod of JBGE."],
+    "authors" : ["juicefries"],
+    "contact": {
+        "homepage" : "https://jbge.cn/",
+        "sources" : "https://github.com/juicefries/jbge"
+    },
+    "licenses" : {
+        "license" : "MIT"
+    },
+    "environment" : "server",
+    "entrypoints" : {
+        "server" : "cn.jbge.server.Server"
+    },
+    "depends" : {
+        "jbge" : {
+            "version" : "${version}",
+            "compatible_version" : ["${compatibles}"]
+        },
+        "java" : ">=${java}"
+    }
+}

@@ -39,9 +39,10 @@ package cn.jbge.api;
  * @see ModInitializer
  * @since 0.0.2
  * @author juicefries
- * @version 1.0
+ * @version 1.1
  */
-public interface ClientModInitializer {
+@FunctionalInterface
+public interface ClientModInitializer extends Initializer {
 
     /**
      * Client entry call
@@ -52,6 +53,7 @@ public interface ClientModInitializer {
      *
      * @since 0.0.2
      */
+    @Override
     void onInitialize();
 
 }

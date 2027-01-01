@@ -1,30 +1,26 @@
 {
-  "schemaVersion" : 1,
-  "id" : "jbge-survival-and-adventure",
-  "writtenName" : "JBGE-SurvivalAndAdventure",
-  "abbreviation" : ["jbge-saa","JBGE-SAA","saa","SAA"],
-  "version" : "${version}",
-  "description": ["The survival and adventure gameplay provided by JBGE by default is also a long-term developed mod."],
-  "authors" : ["juicefries"],
-  "contact": {
-    "homepage" : "https://jbge.cn/",
-    "sources" : "https://github.com/juicefries/jbge"
-  },
-  "licenses" : {
-    "license" : "MIT"
-  },
-  "entrypoints" : {
-    "main" : "cn.jbge.saa.SurvivalAndAdventure"
-  },
-  "depends" : {
-    "jbge" : "~0.0.3",
-    "java": ">=25",
-    "libs" : [
-      {
-        "id" : "jbge-standard-material-library",
-        "version" : "${version}",
-        "schemaVersion" : 1
-      }
-    ]
-  }
+    "schemaVersion" : 1,
+    "id" : "jbge-saa",
+    "writtenName" : "JBGE-SurvivalAndAdventure",
+    "abbreviation" : ["JBGE-SAA", "saa", "SAA", "jbge-survival-and-adventure"],
+    "version" : "${version}",
+    "description" : ["The survival and adventure gameplay provided by JBGE by default is also a long-term developed mod."],
+    "authors" : ["juicefries"],
+    "contact" : {
+        "homepage" : "https://jbge.cn/",
+        "sources" : "https://github.com/juicefries/jbge"
+    },
+    "licenses" : {
+        "license" : "MIT"
+    },
+    "entrypoints" : {
+        "main" : "cn.jbge.saa.SurvivalAndAdventure"
+    },
+    "depends" : {
+        "jbge" : {
+            "version" : "${version}",
+            "compatible_version" : ["${compatibles}"]
+        },
+        "java" : ">=${java}"
+    }
 }

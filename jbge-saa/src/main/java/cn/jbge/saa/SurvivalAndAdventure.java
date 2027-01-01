@@ -31,7 +31,7 @@ import org.apache.logging.log4j.Logger;
 
 public final class SurvivalAndAdventure implements ModInitializer {
 
-    public final static String MOD_ID = "jbge-survival-and-adventure";
+    public final static String MOD_ID = "jbge-saa";
     private static final Logger log = LogManager.getLogger(SurvivalAndAdventure.class);
 
     public SurvivalAndAdventure() {

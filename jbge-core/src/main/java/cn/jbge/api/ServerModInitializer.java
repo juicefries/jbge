@@ -23,15 +23,30 @@
  *
  */
 
-package cn.jbge.world;
+package cn.jbge.api;
 
-import cn.jbge.api.Epb;
+/**
+ * <h2>A server mod initializer.</h2>
+ *
+ * <p>
+ *     Used to indicate that this class is an initializer used on the server.
+ *     <br>
+ *     This is just a functional interface, providing only a public contract.
+ * </p>
+ *
+ * @since 0.0.5
+ * @version 1.0
+ * @author juicefries
+ * @see Initializer
+ */
+@FunctionalInterface
+public interface ServerModInitializer extends Initializer {
 
-@Epb(since = "0.0.4")
-public class Chunk {
-
-
-
-
+    /**
+     * Call during initialization.
+     * @since 0.0.5
+     */
+    @Override
+    void onInitialize();
 
 }

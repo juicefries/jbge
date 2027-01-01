@@ -26,9 +26,13 @@
 | `BlockModel.loadFromSource(String modelSource)` | 直接从模型源加载。路径前缀必须是 `models/` 或 `block/`；`custom` 只能出现在文件的 `model_source` 字段中。 |
 | `BlockModel.of(Identifier identifier)` | 返回指定标识符的空模型（无纹理、无变量、无元素、无变体，`modelSource="custom"`）。适合空气等不需要可见模型的方块。 |
 
-模型构造器与 `builder(Identifier)` 为包内可见，由包内的 `BlockModelBuilder` 用于运行时拼装；公开 API 目前提供 `of()` 与文件加载。
+模型构造器仍为包内可见。运行时创建可通过公开的 `BlockModel.builder(Identifier)` 或 `new BlockModelBuilder(Identifier)`；`BlockModelBuilder` 标记为 `@ApiStatus.Experimental`，属于实验性 API，未来可能变动。
 
 加载失败：`identifier` 或 `modelSource` 为 `null` 抛 `NullPointerException`；空字符串、非法前缀、缺失的显式源文件、非法 JSON、循环继承、未知纹理引用、未解析的面变量等抛 `IllegalArgumentException`；I/O 读取异常包装为 `IllegalStateException`。
+
+### 运行时构建（实验性）
+
+`BlockModel.builder(Identifier)` 与 `new BlockModelBuilder(Identifier)` 返回一个 `BlockModelBuilder`（`@ApiStatus.Experimental`，API 可能变化），用于不读取模型文件、直接在运行时拼装模型。链式设置 `modelSource`、`texture`/`textures`、`textureVariable`/`textureVariables`、`element`/`elements`、`variant`，最后调用 `build()`；`build()` 用与文件模型相同的规则校验并返回不可变快照，builder 之后仍可继续修改。`BlockModelBuilder.of(Identifier)` 等价于直接创建一个空模型。
 
 ## 模型源与继承
 

@@ -4,12 +4,23 @@ If you need the Chinese version, see [中文](/docs/zh_CN/api/mod/ModuleEntrypoi
 
 Entry points describe where a mod starts executing at runtime.
 
-There are two kinds of entry points:
+There are three kinds of entry points:
 
-- `main`: the main entry point, executed on both the server and the client.
-- `client`: the client entry point, executed on the client only.
+- `main`: the main entry point, executed on both client and server hosts.
+- `client`: the client entry point, executed only on a client host.
+- `server`: the server entry point, executed only on a server host.
 
-A mod may declare only one of them, or both.
+A mod may declare only one of them, or several.
+
+## Environment and entry points
+
+The manifest's `environment` field determines whether the mod is discovered and loaded:
+
+- `*` (`EnvironmentType.All`): loadable on both client and server hosts.
+- `client` (`EnvironmentType.Client`): loaded only on a client host; the server does not discover it.
+- `server` (`EnvironmentType.Server`): loaded only on a server host; the client does not discover it.
+
+After environment filtering, a host runs only the phases it can run: a client host runs `main`, then `client`; a server host runs `main`, then `server`. `EnvironmentType.of` also accepts the aliases declared by the enum (such as `all`, `Client` and `SERVER`).
 
 ## Declaration
 
@@ -17,33 +28,42 @@ Fill them in `entrypoints` of `mod.json`:
 
 - A single entry point may be written as a string or as an array of strings.
 - Array entries execute in order.
-- Duplicate class names within the same entry point kind are deduplicated; `main` and `client` are not deduplicated against each other.
+- Duplicate class names within the same entry point kind are deduplicated; different kinds are not deduplicated against each other.
+- The default loader reads the `main`, `client` and `server` kinds.
 
 ```json
 {
   "entrypoints": {
     "main": "org.example.ExampleMod",
-    "client": ["org.example.ExampleClientMod"]
+    "client": ["org.example.ExampleClientMod"],
+    "server": ["org.example.ExampleServerMod"]
   }
 }
 ```
 
-A `main` entry class must implement `cn.jbge.api.ModInitializer`; a `client` entry class must implement `cn.jbge.api.ClientModInitializer`. Entry classes must also be ordinary `public`, non-abstract classes with a public no-argument constructor.
+- A `main` entry class must implement `cn.jbge.api.ModInitializer`.
+- A `client` entry class must implement `cn.jbge.api.ClientModInitializer`.
+- A `server` entry class must implement `cn.jbge.api.ServerModInitializer`.
+
+Entry classes must also be ordinary `public`, non-abstract classes with a public no-argument constructor.
 
 ## Timing
 
 The default loader first sorts mods by dependencies, then initializes in phases:
 
 1. `main` phase: every mod's `main` entry points execute in load order.
-2. `client` phase: after the `main` phase finishes, a client loader executes every mod's `client` entry points in load order.
+2. A client host runs the `client` phase; a server host runs the `server` phase.
 
-`DesktopModLoader(false)` runs only the `main` phase and does not execute `client` entry points.
+Therefore:
 
-## Mods without entry points or with client-only entry points
+- `new DesktopModLoader()` uses `EnvironmentType.Client` and runs `main` and `client`.
+- `new DesktopModLoader(false)` or `new DesktopModLoader(EnvironmentType.Server)` uses `EnvironmentType.Server` and runs `main` and `server`.
 
-A mod that declares no entry point is still discovered and sorted, and the desktop host writes it into `mods/index.json`, but it is not initialized. The log reports `discovered but not initialized`.
+## Mods without a usable entry point
 
-A mod that declares only `client` entry points is not initialized on a non-client loader.
+A mod that declares no entry point is still discovered and sorted, and the desktop host writes it into `mods/index.json`, but it is not initialized. The log reports `has no entry point, discovered but not initialized`.
+
+A mod that declares only `client` entry points while its `environment` is `*` is still discovered on a server host, but has no runnable entry point there and is not initialized; a hint is logged. A mod whose `environment` is `client` is filtered out during discovery on a server.
 
 ## Class loading
 
@@ -55,4 +75,4 @@ If an entry class cannot be found, does not implement the required interface, ca
 
 DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### Date-2026-12-26
+##### Date: 2027-01-01

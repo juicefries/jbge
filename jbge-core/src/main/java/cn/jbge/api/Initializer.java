@@ -23,25 +23,31 @@
  *
  */
 
-package cn.jbge.sml;
+package cn.jbge.api;
 
-import cn.jbge.api.ModInitializer;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+/**
+ * <h2>An initializer.</h2>
+ *
+ * <p>
+ *     A functional interface used to represent an implementer as an initializer.
+ *     <br>
+ *     I added it because I was bored, you actually don't need to consider it.
+ * </p>
+ *
+ * @since 0.0.5
+ * @version 1.0
+ * @author juicefries
+ * @see ModInitializer
+ * @see ClientModInitializer
+ * @see ServerModInitializer
+ */
+@FunctionalInterface
+public interface Initializer {
 
-public final class StandardMaterialLibrary implements ModInitializer {
-
-    // 简称死妈了(si'ma'l)？ (¬‿¬)
-    public final static String MOD_ID = "jbge-standard-material-library";
-    private static final Logger log = LogManager.getLogger(StandardMaterialLibrary.class);
-
-    public StandardMaterialLibrary() {
-
-    }
-
-    @Override
-    public void onInitialize() {
-        log.info("JBGE-SML has been loaded!");
-    }
+    /**
+     * Called when initialized.
+     * @since 0.0.5
+     */
+    void onInitialize();
 
 }

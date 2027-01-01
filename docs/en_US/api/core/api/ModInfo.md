@@ -23,7 +23,9 @@ Information about a loaded mod; also an element of the `mods` array in `mods/ind
 | `int order` | `0` | `getOrder()` / `setOrder(int)` |
 | `boolean initialized` | `false` | `isInitialized()` / `setInitialized(boolean)` |
 
-Keys of `entrypoints` are entry point kinds (such as `main` and `client`); values are lists of entry class names. `dependencies` holds the IDs of required mods. `source` is an origin marker such as `builtin` or `mods/xxx.jar`.
+Keys of `entrypoints` are entry point kinds (`main`, `client`, `server`); values are lists of entry class names. The default loader adds a key only for a kind that is actually declared and non-empty in the manifest. `dependencies` holds the required mod IDs, i.e. the keys of `depends` except `java`; version constraints and the full manifest are not stored here and are read as a `ModManifest` through `ModLoader.getManifest(id)` or `ModLoader.getManifests()`. `source` is an origin marker such as `builtin` or `mods/xxx.jar`.
+
+`order` is the load order (starting at 0, with the core mod `jbge` first); `initialized` says whether the mod finished initialization on this host. The default loader writes these values after initialization and the host uses them to generate `mods/index.json`.
 
 `toString()` returns `id@version`.
 
@@ -31,4 +33,4 @@ Keys of `entrypoints` are entry point kinds (such as `main` and `client`); value
 
 DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### Date-2026-12-26
+##### Date: 2027-01-01

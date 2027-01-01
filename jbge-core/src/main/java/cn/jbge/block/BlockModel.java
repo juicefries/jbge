@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
@@ -267,7 +268,8 @@ public final class BlockModel implements Registrable<BlockModel>,Serializable {
      * <h2>builder</h2>
      *
      * <p>
-     *     Creates a package-private builder for a model constructed at runtime.
+     *     Creates an experimental builder for a model constructed at runtime.
+     *     The builder API may change in future versions.
      * </p>
      *
      * @param identifier the model identifier, cannot be {@code null}
@@ -276,7 +278,8 @@ public final class BlockModel implements Registrable<BlockModel>,Serializable {
      * @since 0.0.4
      * @see BlockModelBuilder
      */
-    static @NotNull BlockModelBuilder builder(@NotNull Identifier identifier) {
+    @ApiStatus.Experimental
+    public static @NotNull BlockModelBuilder builder(@NotNull Identifier identifier) {
         return new BlockModelBuilder(identifier);
     }
 

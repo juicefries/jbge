@@ -214,6 +214,8 @@ public final class JavaBlockGameEngine implements ModInitializer {
         LanguageProvider languageProvider = LanguageProvider.loadFromFile(id("language_provider"));
         Registries.LANGUAGE_PROVIDER.register(languageProvider);
 
+
+
     }
 
 

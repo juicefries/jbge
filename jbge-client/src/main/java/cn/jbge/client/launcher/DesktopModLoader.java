@@ -25,15 +25,18 @@
 
 package cn.jbge.client.launcher;
 
-import cn.jbge.JavaBlockGameEngine;
 import cn.jbge.api.ClientModInitializer;
+import cn.jbge.api.EnvironmentType;
 import cn.jbge.api.ModInfo;
 import cn.jbge.api.ModInitializer;
 import cn.jbge.api.ModLoader;
+import cn.jbge.api.ServerModInitializer;
+import cn.jbge.api.Version;
 import cn.jbge.asset.AssetsManager;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -45,6 +48,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -53,6 +58,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -61,19 +68,24 @@ import java.util.zip.ZipFile;
  * <h2>Default desktop mod loader</h2>
  *
  * <p>
- *     The default {@link ModLoader} of the desktop client.
+ *     The default {@link ModLoader} of the desktop client. It can also be
+ *     constructed for the server environment, so the server side has a common
+ *     loading path when it is ready to use one.
  *     <br>
  *     It scans the built-in mods from the class path and the external mods
- *     from {@code <home>/mods/*.jar}, sorts every mod by its declared
- *     dependencies, then initializes the entry points of every mod.
+ *     from {@code <home>/mods/*.jar}, reads their {@code mod.json} manifests,
+ *     validates the manifest fields, filters mods by {@code environment},
+ *     checks the {@code jbge} compatibility range and the Java version
+ *     constraint, then sorts every mod by its declared dependencies.
  *     <br>
- *     Every {@code main} entry point is called first. When the loader belongs
- *     to a client, every {@code client} entry point is called afterwards.
- *     A mod may declare a string or an array of strings for each entry point.
+ *     Every {@code main} entry point is called first. On a client host every
+ *     {@code client} entry point is called afterwards; on a server host every
+ *     {@code server} entry point is called instead. A mod may declare a string
+ *     or an array of strings for each entry point.
  *     <br>
  *     A mod without any entry point is still discovered and ordered, but it
- *     is not initialized. The core mod {@link JavaBlockGameEngine#MOD_ID} is
- *     always loaded first and cannot be disabled.
+ *     is not initialized. The core mod {@link cn.jbge.JavaBlockGameEngine#MOD_ID}
+ *     is always loaded first and cannot be disabled.
  * </p>
  *
  * @author juicefries
@@ -91,44 +103,86 @@ public class DesktopModLoader implements ModLoader {
      * The entry point kind that runs on every side of the game.
      * @since 0.0.2
      */
-    public static final String MAIN_ENTRYPOINT = "main";
+    public static final String MAIN_ENTRYPOINT = ENTRYPOINT_MAIN;
 
     /**
      * The entry point kind that only runs on the client side.
      * @since 0.0.2
      */
-    public static final String CLIENT_ENTRYPOINT = "client";
+    public static final String CLIENT_ENTRYPOINT = ENTRYPOINT_CLIENT;
+
+    /**
+     * The entry point kind that only runs on the server side.
+     * @since 0.0.5
+     */
+    public static final String SERVER_ENTRYPOINT = ENTRYPOINT_SERVER;
 
     private static final String MOD_JSON_PATTERN = "data/[^/]+/mod\\.json";
     private static final String BUILT_IN_SOURCE = "builtin";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static final Logger log = LogManager.getLogger(DesktopModLoader.class);
+    private static final Pattern JAVA_CONSTRAINT =
+            Pattern.compile("(>=|<=|==|=|>|<)?\\s*(\\d+)");
 
-    private final boolean clientSide;
+    private final EnvironmentType environment;
+    private final Map<String, ModRecord> recordsById = new LinkedHashMap<>();
+    private final Map<String, ModManifest> manifests = new LinkedHashMap<>();
 
     /**
-     * Creates a loader that initializes both the {@code main} and the
-     * {@code client} entry points.
+     * Creates a loader for the client environment, which initializes both the
+     * {@code main} and the {@code client} entry points.
      *
      * @since 0.0.2
      */
     public DesktopModLoader() {
-        this(true);
+        this(EnvironmentType.Client);
     }
 
     /**
-     * Creates a loader for the given side.
+     * Creates a loader for the given physical side.
      *
-     * @param clientSide whether the {@code client} entry points should be
-     *                   initialized.
+     * @param clientSide whether the client side should be used instead of the
+     *                   server side.
      * @since 0.0.2
      */
     public DesktopModLoader(boolean clientSide) {
-        this.clientSide = clientSide;
+        this(clientSide ? EnvironmentType.Client : EnvironmentType.Server);
+    }
+
+    /**
+     * Creates a loader for a physical environment name.
+     *
+     * @param environment a name accepted by {@link EnvironmentType#of(String)}.
+     * @since 0.0.5
+     */
+    public DesktopModLoader(String environment) {
+        this(EnvironmentType.of(environment));
+    }
+
+    /**
+     * Creates a loader for a physical environment.
+     *
+     * @param environment {@link EnvironmentType#Client} or
+     *                    {@link EnvironmentType#Server}.
+     * @since 0.0.5
+     */
+    public DesktopModLoader(EnvironmentType environment) {
+        if (environment == null) {
+            throw new NullPointerException("environment is null!");
+        }
+        if (environment == EnvironmentType.All) {
+            throw new IllegalArgumentException("A mod loader must run on a client or server host, not All.");
+        }
+        this.environment = environment;
     }
 
     @Override
-    public List<ModInfo> load(AssetsManager assets, Path home) {
+    public EnvironmentType getEnvironmentType() {
+        return environment;
+    }
+
+    @Override
+    public List<ModInfo> discover(AssetsManager assets, Path home) {
         Objects.requireNonNull(assets, "assets");
         Objects.requireNonNull(home, "home");
         if (!(assets instanceof DesktopAssetsManager desktopAssets)) {
@@ -136,23 +190,84 @@ public class DesktopModLoader implements ModLoader {
         }
 
         Map<String, ModRecord> byId = new LinkedHashMap<>();
+        recordsById.clear();
+        manifests.clear();
         scanBuiltInMods(assets, byId);
         scanExternalMods(desktopAssets, home, byId);
 
-        List<ModRecord> ordered = sortByDependencies(byId);
-        initializeMods(ordered);
-
-        List<ModInfo> mods = ordered.stream().map(record -> record.info).toList();
+        List<ModInfo> mods = sortByDependencies(byId).stream().map(record -> record.info).toList();
+        validateDependencies(byId, mods);
         StringBuilder listing = new StringBuilder();
-        for (ModInfo mod : mods) {
-            listing.append(System.lineSeparator()).append("    - ").append(mod)
-                    .append(mod.isInitialized() ? "" : " (not initialized)");
+        for (ModRecord record : byId.values()) {
+            ModInfo mod = record.info;
+            ModManifest manifest = record.manifest;
+            listing.append(System.lineSeparator()).append("    - ").append(manifest.writtenName())
+                    .append(" (").append(mod).append(", ").append(manifest.environment())
+                    .append(mod.isInitialized() ? "" : ", not initialized").append(")");
+            recordsById.put(mod.getId(), record);
+            manifests.put(mod.getId(), manifest);
         }
-        log.info("Discovered {} mod(s):{}", mods.size(), listing);
+        log.info("Discovered {} mod(s) for {} environment:{}", mods.size(), environmentName(), listing);
         return mods;
     }
 
-    private static void scanBuiltInMods(AssetsManager assets, Map<String, ModRecord> byId) {
+    @Override
+    public void initialize(List<ModInfo> mods) {
+        Objects.requireNonNull(mods, "mods");
+        List<ModRecord> ordered = new ArrayList<>();
+        for (ModInfo info : mods) {
+            if (info == null) {
+                throw new ModLoadException("The discovered mod list contains null.");
+            }
+            ModRecord record = recordsById.get(info.getId());
+            if (record == null) {
+                throw new ModLoadException("Mod '" + info.getId()
+                        + "' was not returned by the latest discover() call.");
+            }
+            ordered.add(record);
+        }
+
+        int order = 0;
+        for (ModRecord record : ordered) {
+            record.info.setOrder(order++);
+        }
+
+        runPhase(ordered, MAIN_ENTRYPOINT, ModInitializer.class);
+        if (isClient()) {
+            log.info("Initializing client entry points.");
+            runPhase(ordered, CLIENT_ENTRYPOINT, ClientModInitializer.class);
+        } else {
+            log.info("Initializing server entry points.");
+            runPhase(ordered, SERVER_ENTRYPOINT, ServerModInitializer.class);
+        }
+
+        String sideEntrypoint = isClient() ? CLIENT_ENTRYPOINT : SERVER_ENTRYPOINT;
+        for (ModRecord record : ordered) {
+            ModInfo info = record.info;
+            if (info.isInitialized()) {
+                continue;
+            }
+            if (info.getEntrypoints().isEmpty()) {
+                log.warn("Mod {} has no entry point, discovered but not initialized.", info.getId());
+            } else if (!info.getEntrypoints().containsKey(MAIN_ENTRYPOINT)
+                    && !info.getEntrypoints().containsKey(sideEntrypoint)) {
+                log.info("Mod {} has no entry points for the {} environment and is not initialized on this host.",
+                        info.getId(), environmentName());
+            }
+        }
+    }
+
+    @Override
+    public Map<String, ModManifest> getManifests() {
+        return Collections.unmodifiableMap(manifests);
+    }
+
+    @Override
+    public ModManifest getManifest(String modId) {
+        return manifests.get(modId);
+    }
+
+    private void scanBuiltInMods(AssetsManager assets, Map<String, ModRecord> byId) {
         List<String> directories;
         try {
             directories = new ArrayList<>(assets.list("data"));
@@ -171,11 +286,11 @@ public class DesktopModLoader implements ModLoader {
             } catch (Exception e) {
                 throw new ModLoadException("Unable to read built-in mod description: " + path, e);
             }
-            register(byId, buildRecord(json, BUILT_IN_SOURCE, null, null));
+            register(byId, buildRecord(json, path, null, null));
         }
     }
 
-    private static void scanExternalMods(DesktopAssetsManager assets, Path home, Map<String, ModRecord> byId) {
+    private void scanExternalMods(DesktopAssetsManager assets, Path home, Map<String, ModRecord> byId) {
         Path modsDirectory = home.resolve("mods");
         try {
             Files.createDirectories(modsDirectory);
@@ -211,8 +326,12 @@ public class DesktopModLoader implements ModLoader {
             } catch (IOException e) {
                 throw new ModLoadException("Unable to open mod jar: " + jar.getFileName(), e);
             }
+            ModRecord record = buildRecord(json, source, jar, loader);
+            if (!acceptsEnvironment(record.manifest.environment(), record.info.getId(), source)) {
+                continue;
+            }
             assets.addLoader(loader);
-            register(byId, buildRecord(json, source, jar, loader));
+            register(byId, record);
         }
     }
 
@@ -232,12 +351,12 @@ public class DesktopModLoader implements ModLoader {
             try (InputStream stream = zip.getInputStream(zip.getEntry(entries.get(0)))) {
                 return GSON.fromJson(new String(stream.readAllBytes(), StandardCharsets.UTF_8), ModJson.class);
             }
-        } catch (IOException e) {
-            throw new ModLoadException("Unable to read the mod description from " + jar.getFileName(), e);
+        } catch (IOException | RuntimeException e) {
+            throw new ModLoadException("Unable to read the mod description from " + jar.getFileName() + ".", e);
         }
     }
 
-    private static ModRecord buildRecord(ModJson json, String source, Path jar, ClassLoader loader) {
+    private ModRecord buildRecord(ModJson json, String source, Path jar, ClassLoader loader) {
         if (json == null) {
             throw new ModLoadException("Empty mod description from " + source + ".");
         }
@@ -249,81 +368,251 @@ public class DesktopModLoader implements ModLoader {
         if (!id.equals(rawId)) {
             log.warn("Mod id contains surrounding whitespace, using '{}' (source: {}).", id, source);
         }
-        String version = json.version == null ? "" : json.version.trim();
+        if (json.schemaVersion == null || json.schemaVersion != 1) {
+            throw new ModLoadException("Unsupported schemaVersion in mod '" + id + "' (" + source
+                    + "): expected 1, was " + json.schemaVersion + ".");
+        }
+        String version = normalizeString(json.version, "version", id, source, true);
+        String writtenName = normalizeString(json.writtenName, "writtenName", id, source, false);
+        if (writtenName == null) {
+            writtenName = id;
+        }
+        List<String> abbreviation = normalizeStringList(json.abbreviation, "abbreviation", id, source);
+        List<String> description = normalizeStringList(json.description, "description", id, source);
+        List<String> authors = normalizeStringList(json.authors, "authors", id, source);
+        Map<String, String> contact = normalizeStringMap(json.contact, "contact", id, source);
+        Map<String, String> licenses = normalizeStringMap(json.licenses, "licenses", id, source);
 
-        ModInfo info = new ModInfo(id, version, source);
+        String modEnvironmentName = normalizeString(json.environment, "environment", id, source, false);
+        EnvironmentType modEnvironment;
+        if (modEnvironmentName == null) {
+            modEnvironment = EnvironmentType.All;
+        } else {
+            try {
+                modEnvironment = EnvironmentType.of(modEnvironmentName);
+            } catch (IllegalArgumentException e) {
+                throw new ModLoadException("Invalid environment '" + modEnvironmentName + "' in mod '" + id
+                        + "' (" + source + "): expected '*', 'client' or 'server'.", e);
+            }
+        }
+
         Map<String, List<String>> entrypoints = new LinkedHashMap<>();
         if (json.entrypoints != null) {
-            List<String> main = normalizeEntrypoints(json.entrypoints.main, MAIN_ENTRYPOINT, id);
-            if (!main.isEmpty()) {
-                entrypoints.put(MAIN_ENTRYPOINT, main);
-            }
-            List<String> client = normalizeEntrypoints(json.entrypoints.client, CLIENT_ENTRYPOINT, id);
-            if (!client.isEmpty()) {
-                entrypoints.put(CLIENT_ENTRYPOINT, client);
-            }
+            addEntrypoints(entrypoints, json.entrypoints, MAIN_ENTRYPOINT, id, source);
+            addEntrypoints(entrypoints, json.entrypoints, CLIENT_ENTRYPOINT, id, source);
+            addEntrypoints(entrypoints, json.entrypoints, SERVER_ENTRYPOINT, id, source);
         }
-        info.setEntrypoints(entrypoints);
 
-        List<String> dependencies = new ArrayList<>();
-        if (json.depends != null && json.depends.libs != null) {
-            for (Lib lib : json.depends.libs) {
-                if (lib != null && lib.id != null && !lib.id.isBlank()) {
-                    dependencies.add(lib.id.trim());
+        Map<String, ModDependency> dependencies = new LinkedHashMap<>();
+        String javaConstraint = null;
+        if (json.depends != null) {
+            for (Map.Entry<String, JsonElement> entry : json.depends.entrySet()) {
+                String dependencyId = entry.getKey();
+                JsonElement value = entry.getValue();
+                if ("java".equals(dependencyId)) {
+                    javaConstraint = normalizeString(value, "depends.java", id, source, true);
+                    continue;
                 }
+                if (value == null || !value.isJsonObject()) {
+                    throw new ModLoadException("Invalid dependency '" + dependencyId + "' in mod '" + id
+                            + "' (" + source + "): expected an object with version and compatible_version.");
+                }
+                JsonObject object = value.getAsJsonObject();
+                String requiredVersion = normalizeString(object.get("version"),
+                        "depends." + dependencyId + ".version", id, source, true);
+                List<String> compatible = normalizeStringList(object.get("compatible_version"),
+                        "depends." + dependencyId + ".compatible_version", id, source);
+                dependencies.put(dependencyId, new ModDependency(requiredVersion, compatible));
             }
         }
-        info.setDependencies(dependencies);
-        return new ModRecord(info, jar, loader);
+
+        ModManifest manifest = new ModManifest(
+                json.schemaVersion,
+                id,
+                writtenName,
+                abbreviation,
+                version,
+                description,
+                authors,
+                contact,
+                licenses,
+                modEnvironment,
+                entrypoints,
+                dependencies,
+                javaConstraint
+        );
+        ModInfo info = new ModInfo(id, version, source);
+        info.setEntrypoints(entrypoints);
+        info.setDependencies(new ArrayList<>(dependencies.keySet()));
+        return new ModRecord(info, jar, loader, manifest);
     }
 
-    private static List<String> normalizeEntrypoints(JsonElement element, String kind, String modId) {
-        List<String> classes = new ArrayList<>();
-        if (element == null || element.isJsonNull()) {
-            return classes;
+    private String environmentName() {
+        return environment.name().toLowerCase(Locale.ROOT);
+    }
+
+    private boolean acceptsEnvironment(EnvironmentType modEnvironment, String modId, String source) {
+        boolean accepted = modEnvironment == EnvironmentType.All || modEnvironment == environment;
+        if (!accepted) {
+            log.debug("Skipping mod {} ({}) because its environment is '{}' and this host is '{}'.",
+                    modId, source, modEnvironment.name(), environmentName());
         }
+        return accepted;
+    }
+
+    private static void addEntrypoints(Map<String, List<String>> entrypoints, JsonElement all, String kind,
+                                       String modId, String source) {
+        if (!all.isJsonObject()) {
+            throw new ModLoadException("Invalid entrypoints in mod '" + modId + "' (" + source
+                    + "): expected an object.");
+        }
+        JsonElement element = all.getAsJsonObject().get(kind);
+        if (element == null || element.isJsonNull()) {
+            return;
+        }
+        List<String> classes = normalizeEntrypoints(element, kind, modId, source);
+        if (!classes.isEmpty()) {
+            entrypoints.put(kind, classes);
+        }
+    }
+
+    private static List<String> normalizeEntrypoints(JsonElement element, String kind, String modId, String source) {
+        List<String> classes = new ArrayList<>();
         if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
-            addEntrypoint(classes, element.getAsString(), kind, modId);
+            addEntrypoint(classes, element.getAsString(), kind, modId, source);
             return classes;
         }
         if (!element.isJsonArray()) {
             throw new ModLoadException("Invalid " + kind + " entry point for mod '" + modId
-                    + "': expected a string or an array of strings.");
+                    + "' (" + source + "): expected a string or an array of strings.");
         }
         for (JsonElement item : element.getAsJsonArray()) {
             if (!item.isJsonPrimitive() || !item.getAsJsonPrimitive().isString()) {
                 throw new ModLoadException("Invalid " + kind + " entry point for mod '" + modId
-                        + "': expected a string or an array of strings.");
+                        + "' (" + source + "): expected a string or an array of strings.");
             }
-            addEntrypoint(classes, item.getAsString(), kind, modId);
+            addEntrypoint(classes, item.getAsString(), kind, modId, source);
         }
         return classes;
     }
 
-    private static void addEntrypoint(List<String> classes, String raw, String kind, String modId) {
+    private static void addEntrypoint(List<String> classes, String raw, String kind, String modId, String source) {
         String className = raw == null ? "" : raw.trim();
         if (className.isEmpty()) {
-            throw new ModLoadException("Empty " + kind + " entry point for mod '" + modId + "'.");
+            throw new ModLoadException("Empty " + kind + " entry point for mod '" + modId
+                    + "' (" + source + ").");
         }
         if (!classes.contains(className)) {
             classes.add(className);
         }
     }
 
-    private static void register(Map<String, ModRecord> byId, ModRecord record) {
+    private static String normalizeString(JsonElement element, String field, String modId, String source,
+                                          boolean required) {
+        if (element == null || element.isJsonNull()) {
+            if (required) {
+                throw new ModLoadException("Missing required field '" + field + "' in mod '" + modId
+                        + "' (" + source + ").");
+            }
+            return null;
+        }
+        if (!element.isJsonPrimitive() || !element.getAsJsonPrimitive().isString()) {
+            throw new ModLoadException("Field '" + field + "' in mod '" + modId + "' (" + source
+                    + ") must be a string.");
+        }
+        String value = element.getAsString().trim();
+        if (required && value.isEmpty()) {
+            throw new ModLoadException("Field '" + field + "' in mod '" + modId + "' (" + source
+                    + ") must not be empty.");
+        }
+        return value;
+    }
+
+    private static String normalizeString(String value, String field, String modId, String source,
+                                          boolean required) {
+        if (value == null) {
+            if (required) {
+                throw new ModLoadException("Missing required field '" + field + "' in mod '" + modId
+                        + "' (" + source + ").");
+            }
+            return null;
+        }
+        String trimmed = value.trim();
+        if (required && trimmed.isEmpty()) {
+            throw new ModLoadException("Field '" + field + "' in mod '" + modId + "' (" + source
+                    + ") must not be empty.");
+        }
+        return trimmed;
+    }
+
+    private static List<String> normalizeStringList(JsonElement element, String field, String modId, String source) {
+        List<String> values = new ArrayList<>();
+        if (element == null || element.isJsonNull()) {
+            return values;
+        }
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+            String value = element.getAsString().trim();
+            if (!value.isEmpty()) {
+                values.add(value);
+            }
+            return values;
+        }
+        if (!element.isJsonArray()) {
+            throw new ModLoadException("Field '" + field + "' in mod '" + modId + "' (" + source
+                    + ") must be an array of strings.");
+        }
+        for (JsonElement item : element.getAsJsonArray()) {
+            if (!item.isJsonPrimitive() || !item.getAsJsonPrimitive().isString()) {
+                throw new ModLoadException("Field '" + field + "' in mod '" + modId + "' (" + source
+                        + ") must be an array of strings.");
+            }
+            String value = item.getAsString().trim();
+            if (!value.isEmpty()) {
+                values.add(value);
+            }
+        }
+        return values;
+    }
+
+    private static Map<String, String> normalizeStringMap(JsonElement element, String field, String modId,
+                                                          String source) {
+        Map<String, String> values = new LinkedHashMap<>();
+        if (element == null || element.isJsonNull()) {
+            return values;
+        }
+        if (!element.isJsonObject()) {
+            throw new ModLoadException("Field '" + field + "' in mod '" + modId + "' (" + source
+                    + ") must be an object of strings.");
+        }
+        for (Map.Entry<String, JsonElement> entry : element.getAsJsonObject().entrySet()) {
+            JsonElement value = entry.getValue();
+            if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
+                throw new ModLoadException("Field '" + field + "." + entry.getKey() + "' in mod '" + modId
+                        + "' (" + source + ") must be a string.");
+            }
+            values.put(entry.getKey(), value.getAsString());
+        }
+        return values;
+    }
+
+    private void register(Map<String, ModRecord> byId, ModRecord record) {
         String id = record.info.getId();
+        if (!acceptsEnvironment(record.manifest.environment(), id, record.info.getSource())) {
+            return;
+        }
         ModRecord previous = byId.putIfAbsent(id, record);
         if (previous != null) {
             throw new ModLoadException("Duplicate mod id '" + id + "' (already loaded from "
                     + previous.info.getSource() + ", again from " + record.info.getSource() + ").");
         }
-        log.info("Discovered mod {}@{} ({}).", id, record.info.getVersion(), record.info.getSource());
+        log.info("Discovered mod {} ({}@{} from {}).", record.manifest.writtenName(), id,
+                record.info.getVersion(), record.info.getSource());
     }
 
     private static List<ModRecord> sortByDependencies(Map<String, ModRecord> byId) {
         ModRecord core = byId.get(CORE_MOD_ID);
         if (core == null) {
-            throw new ModLoadException("The core mod '" + CORE_MOD_ID + "' is missing.");
+            throw new ModLoadException("The core mod '" + CORE_MOD_ID + "' is missing for this environment.");
         }
 
         List<ModRecord> discovered = new ArrayList<>(byId.values());
@@ -380,30 +669,97 @@ public class DesktopModLoader implements ModLoader {
         return missing;
     }
 
-    private void initializeMods(List<ModRecord> ordered) {
-        int order = 0;
-        for (ModRecord record : ordered) {
-            record.info.setOrder(order++);
-        }
-
-        runPhase(ordered, MAIN_ENTRYPOINT, ModInitializer.class);
-        if (clientSide) {
-            log.info("Initializing client entry points.");
-            runPhase(ordered, CLIENT_ENTRYPOINT, ClientModInitializer.class);
-        }
-
-        for (ModRecord record : ordered) {
-            ModInfo info = record.info;
-            if (info.isInitialized()) {
-                continue;
+    private void validateDependencies(Map<String, ModRecord> byId, List<ModInfo> mods) {
+        String runtimeVersion = Version.VERSION;
+        List<String> loaderCompatible = Arrays.asList(Version.getCompatibleVersion());
+        for (ModInfo info : mods) {
+            ModRecord record = byId.get(info.getId());
+            ModManifest manifest = record.manifest;
+            if (manifest.javaConstraint() != null) {
+                if (!matchesJavaConstraint(manifest.javaConstraint())) {
+                    throw new ModLoadException("Mod '" + info.getId() + "' requires Java "
+                            + manifest.javaConstraint() + ", but this runtime is Java "
+                            + Runtime.version().feature() + ".");
+                }
             }
-            if (info.getEntrypoints().isEmpty()) {
-                log.warn("Mod {} has no entry point, discovered but not initialized.", info.getId());
-            } else if (!clientSide && !info.getEntrypoints().containsKey(MAIN_ENTRYPOINT)) {
-                log.info("Mod {} only declares client entry points and is not initialized on this host.",
-                        info.getId());
+            for (Map.Entry<String, ModDependency> entry : manifest.dependencies().entrySet()) {
+                String dependencyId = entry.getKey();
+                ModDependency dependency = entry.getValue();
+                if (CORE_MOD_ID.equals(dependencyId)) {
+                    if (!isCompatible(runtimeVersion, dependency.version(),
+                            dependency.compatibleVersions(), loaderCompatible)) {
+                        throw new ModLoadException("Mod '" + info.getId() + "' requires JBGE "
+                                + dependency.version() + " (compatible: " + dependency.compatibleVersions()
+                                + "), but this runtime is " + runtimeVersion + ".");
+                    }
+                } else {
+                    ModRecord target = byId.get(dependencyId);
+                    if (target == null) {
+                        throw new ModLoadException("Mod '" + info.getId() + "' requires missing mod '"
+                                + dependencyId + "'.");
+                    }
+                    String targetVersion = target.info.getVersion();
+                    if (!isCompatible(targetVersion, dependency.version(),
+                            dependency.compatibleVersions(), List.of())) {
+                        throw new ModLoadException("Mod '" + info.getId() + "' requires " + dependencyId + " "
+                                + dependency.version() + " (compatible: " + dependency.compatibleVersions()
+                                + "), but the discovered version is " + targetVersion + ".");
+                    }
+                }
             }
         }
+    }
+
+    private static boolean isCompatible(String runtimeVersion, String declaredVersion,
+                                        List<String> dependencyCompatible, List<String> loaderCompatible) {
+        if (declaredVersion == null || runtimeVersion == null) {
+            return false;
+        }
+        if (runtimeVersion.equals(declaredVersion)) {
+            return true;
+        }
+        if (dependencyCompatible != null && dependencyCompatible.contains(runtimeVersion)) {
+            return true;
+        }
+        return loaderCompatible != null && loaderCompatible.contains(declaredVersion);
+    }
+
+    private static boolean matchesJavaConstraint(String constraint) {
+        String text = constraint == null ? "" : constraint.trim();
+        int runtime = Runtime.version().feature();
+        Matcher matcher = JAVA_CONSTRAINT.matcher(text);
+        boolean found = false;
+        int lastEnd = 0;
+        while (matcher.find()) {
+            String gap = text.substring(lastEnd, matcher.start());
+            if (!gap.isBlank() && !gap.equals(",")) {
+                throw new ModLoadException("Invalid Java version constraint: '" + constraint + "'.");
+            }
+            found = true;
+            String operator = matcher.group(1) == null ? "=" : matcher.group(1);
+            int version;
+            try {
+                version = Integer.parseInt(matcher.group(2));
+            } catch (NumberFormatException e) {
+                throw new ModLoadException("Invalid Java version constraint: '" + constraint + "'.");
+            }
+            boolean matches = switch (operator) {
+                case ">=" -> runtime >= version;
+                case "<=" -> runtime <= version;
+                case ">" -> runtime > version;
+                case "<" -> runtime < version;
+                default -> runtime == version;
+            };
+            if (!matches) {
+                return false;
+            }
+            lastEnd = matcher.end();
+        }
+        String tail = text.substring(lastEnd);
+        if (!found || (!tail.isBlank() && !tail.equals(","))) {
+            throw new ModLoadException("Invalid Java version constraint: '" + constraint + "'.");
+        }
+        return true;
     }
 
     private void runPhase(List<ModRecord> ordered, String kind, Class<?> requiredType) {
@@ -448,6 +804,8 @@ public class DesktopModLoader implements ModLoader {
                 initializer.onInitialize();
             } else if (instance instanceof ClientModInitializer initializer) {
                 initializer.onInitialize();
+            } else if (instance instanceof ServerModInitializer initializer) {
+                initializer.onInitialize();
             }
         } catch (RuntimeException e) {
             throw new ModLoadException("Mod " + info.getId() + " failed during initialization ("
@@ -457,29 +815,22 @@ public class DesktopModLoader implements ModLoader {
         log.info("Mod {} initialized ({} entry point).", info.getId(), kind);
     }
 
-    private record ModRecord(ModInfo info, Path jar, ClassLoader loader) {
+    private record ModRecord(ModInfo info, Path jar, ClassLoader loader, ModManifest manifest) {
 
     }
 
     private static final class ModJson {
+        private Integer schemaVersion;
         private String id;
+        private String writtenName;
+        private JsonElement abbreviation;
         private String version;
-        private Entrypoints entrypoints;
-        private Depends depends;
-    }
-
-    private static final class Entrypoints {
-        private JsonElement main;
-        private JsonElement client;
-    }
-
-    private static final class Depends {
-        private List<Lib> libs;
-    }
-
-    private static final class Lib {
-        private String id;
-        private String version;
-        private int schemaVersion;
+        private JsonElement description;
+        private JsonElement authors;
+        private JsonElement contact;
+        private JsonElement licenses;
+        private String environment;
+        private JsonElement entrypoints;
+        private JsonObject depends;
     }
 }

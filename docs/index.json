@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "repo": "juicefries/jbge",
+  "ref": "main",
+  "source": "https://cdn.jsdelivr.net/gh/juicefries/jbge@main/docs",
+  "fallback": "https://raw.githubusercontent.com/juicefries/jbge/main/docs",
+  "versions": [
+    {
+      "id": "0.0.5",
+      "label": "0.0.5",
+      "available": true,
+      "langs": [
+        {
+          "id": "zh_CN",
+          "label": "中文",
+          "groups": [
+            {
+              "title": "模组系统",
+              "items": [
+                { "title": "模组简介", "path": "api/mod/ModuleIntroduction.md" },
+                { "title": "模组入口点", "path": "api/mod/ModuleEntrypoints.md" },
+                { "title": "模组依赖", "path": "api/mod/ModuleDependency.md" },
+                { "title": "模组注册表", "path": "api/mod/ModuleRegistry.md" },
+                { "title": "模组加载器", "path": "api/mod/ModuleLoader.md" }
+              ]
+            },
+            {
+              "title": "核心 · java",
+              "items": [
+                { "title": "JavaBlockGameEngine", "path": "api/core/java/JavaBlockGameEngine.md" }
+              ]
+            },
+            {
+              "title": "核心 · api",
+              "items": [
+                { "title": "Identifier", "path": "api/core/api/Identifier.md" },
+                { "title": "WithIdentifier", "path": "api/core/api/WithIdentifier.md" },
+                { "title": "RegistryKey", "path": "api/core/api/RegistryKey.md" },
+                { "title": "Registries", "path": "api/core/api/Registries.md" },
+                { "title": "Registrable", "path": "api/core/api/Registrable.md" },
+                { "title": "Registrable2", "path": "api/core/api/Registrable2.md" },
+                { "title": "AbstractRegistrable", "path": "api/core/api/AbstractRegistrable.md" },
+                { "title": "AbstractRegistrable2", "path": "api/core/api/AbstractRegistrable2.md" },
+                { "title": "AbstractRegistrable3", "path": "api/core/api/AbstractRegistrable3.md" },
+                { "title": "Lockable", "path": "api/core/api/Lockable.md" },
+                { "title": "Invoke", "path": "api/core/api/Invoke.md" },
+                { "title": "Epb", "path": "api/core/api/Epb.md" },
+                { "title": "Properties", "path": "api/core/api/Properties.md" },
+                { "title": "PropertiesType", "path": "api/core/api/PropertiesType.md" },
+                { "title": "ColorRGBA", "path": "api/core/api/ColorRGBA.md" },
+                { "title": "ModInitializer", "path": "api/core/api/ModInitializer.md" },
+                { "title": "ClientModInitializer", "path": "api/core/api/ClientModInitializer.md" },
+                { "title": "ServerModInitializer", "path": "api/core/api/ServerModInitializer.md" },
+                { "title": "ModLoader", "path": "api/core/api/ModLoader.md" },
+                { "title": "ModInfo", "path": "api/core/api/ModInfo.md" },
+                { "title": "ModEntry", "path": "api/core/api/ModEntry.md" },
+                { "title": "BuildTimeFill", "path": "api/core/api/BuildTimeFill.md" },
+                { "title": "Fields", "path": "api/core/api/Fields.md" },
+                { "title": "Version", "path": "api/core/api/Version.md" },
+                { "title": "EnvironmentType", "path": "api/core/api/EnvironmentType.md" }
+              ]
+            },
+            {
+              "title": "核心 · asset",
+              "items": [
+                { "title": "AssetsManager", "path": "api/core/asset/AssetsManager.md" },
+                { "title": "Reloadable", "path": "api/core/asset/Reloadable.md" },
+                { "title": "ReloadFailureException", "path": "api/core/asset/ReloadFailureException.md" }
+              ]
+            },
+            {
+              "title": "核心 · block",
+              "items": [
+                { "title": "Block", "path": "api/core/block/Block.md" },
+                { "title": "BlockProperties", "path": "api/core/block/BlockProperties.md" },
+                { "title": "BlockState", "path": "api/core/block/BlockState.md" },
+                { "title": "BlockGroup", "path": "api/core/block/BlockGroup.md" },
+                { "title": "BlockStateGroup", "path": "api/core/block/BlockStateGroup.md" },
+                { "title": "BlockModel", "path": "api/core/block/BlockModel.md" }
+              ]
+            },
+            {
+              "title": "核心 · language",
+              "items": [
+                { "title": "LanguageType", "path": "api/core/language/LanguageType.md" },
+                { "title": "LanguageProvider", "path": "api/core/language/LanguageProvider.md" }
+              ]
+            },
+            {
+              "title": "核心 · light",
+              "items": [
+                { "title": "LightLevel", "path": "api/core/light/LightLevel.md" }
+              ]
+            },
+            {
+              "title": "核心 · util",
+              "items": [
+                { "title": "MathUtil", "path": "api/core/util/MathUtil.md" }
+              ]
+            },
+            {
+              "title": "核心 · world",
+              "items": [
+                { "title": "WorldTemplate", "path": "api/core/world/WorldTemplate.md" },
+                { "title": "Section", "path": "api/core/world/Section.md" },
+                { "title": "Chunk", "path": "api/core/world/Chunk.md" }
+              ]
+            },
+            {
+              "title": "客户端 · api",
+              "items": [
+                { "title": "Client", "path": "api/client/Client.md" },
+                { "title": "ClientRegistries", "path": "api/client/api/ClientRegistries.md" },
+                { "title": "ConfigGroup", "path": "api/client/api/ConfigGroup.md" },
+                { "title": "ConfigBlock", "path": "api/client/api/ConfigBlock.md" },
+                { "title": "ConfigValue", "path": "api/client/api/ConfigValue.md" },
+                { "title": "Function", "path": "api/client/api/Function.md" },
+                { "title": "Host", "path": "api/client/api/Host.md" }
+              ]
+            },
+            {
+              "title": "客户端 · event",
+              "items": [
+                { "title": "Publisher", "path": "api/client/event/Publisher.md" },
+                { "title": "Subscriber", "path": "api/client/event/Subscriber.md" },
+                { "title": "ClientEvent", "path": "api/client/event/ClientEvent.md" },
+                { "title": "Publishers", "path": "api/client/event/Publishers.md" }
+              ]
+            },
+            {
+              "title": "客户端 · launcher",
+              "items": [
+                { "title": "WindowHost", "path": "api/client/launcher/WindowHost.md" },
+                { "title": "RuntimeContext", "path": "api/client/launcher/RuntimeContext.md" },
+                { "title": "DesktopAssetsManager", "path": "api/client/launcher/DesktopAssetsManager.md" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "en_US",
+          "label": "English",
+          "groups": [
+            {
+              "title": "Mod System",
+              "items": [
+                { "title": "Mod Introduction", "path": "api/mod/ModuleIntroduction.md" },
+                { "title": "Mod Entrypoints", "path": "api/mod/ModuleEntrypoints.md" },
+                { "title": "Mod Dependencies", "path": "api/mod/ModuleDependency.md" },
+                { "title": "Mod Registry", "path": "api/mod/ModuleRegistry.md" },
+                { "title": "Mod Loader", "path": "api/mod/ModuleLoader.md" }
+              ]
+            },
+            {
+              "title": "Core · java",
+              "items": [
+                { "title": "JavaBlockGameEngine", "path": "api/core/java/JavaBlockGameEngine.md" }
+              ]
+            },
+            {
+              "title": "Core · api",
+              "items": [
+                { "title": "Identifier", "path": "api/core/api/Identifier.md" },
+                { "title": "WithIdentifier", "path": "api/core/api/WithIdentifier.md" },
+                { "title": "RegistryKey", "path": "api/core/api/RegistryKey.md" },
+                { "title": "Registries", "path": "api/core/api/Registries.md" },
+                { "title": "Registrable", "path": "api/core/api/Registrable.md" },
+                { "title": "Registrable2", "path": "api/core/api/Registrable2.md" },
+                { "title": "AbstractRegistrable", "path": "api/core/api/AbstractRegistrable.md" },
+                { "title": "AbstractRegistrable2", "path": "api/core/api/AbstractRegistrable2.md" },
+                { "title": "AbstractRegistrable3", "path": "api/core/api/AbstractRegistrable3.md" },
+                { "title": "Lockable", "path": "api/core/api/Lockable.md" },
+                { "title": "Invoke", "path": "api/core/api/Invoke.md" },
+                { "title": "Epb", "path": "api/core/api/Epb.md" },
+                { "title": "Properties", "path": "api/core/api/Properties.md" },
+                { "title": "PropertiesType", "path": "api/core/api/PropertiesType.md" },
+                { "title": "ColorRGBA", "path": "api/core/api/ColorRGBA.md" },
+                { "title": "ModInitializer", "path": "api/core/api/ModInitializer.md" },
+                { "title": "ClientModInitializer", "path": "api/core/api/ClientModInitializer.md" },
+                { "title": "ServerModInitializer", "path": "api/core/api/ServerModInitializer.md" },
+                { "title": "ModLoader", "path": "api/core/api/ModLoader.md" },
+                { "title": "ModInfo", "path": "api/core/api/ModInfo.md" },
+                { "title": "ModEntry", "path": "api/core/api/ModEntry.md" },
+                { "title": "BuildTimeFill", "path": "api/core/api/BuildTimeFill.md" },
+                { "title": "Fields", "path": "api/core/api/Fields.md" },
+                { "title": "Version", "path": "api/core/api/Version.md" },
+                { "title": "EnvironmentType", "path": "api/core/api/EnvironmentType.md" }
+              ]
+            },
+            {
+              "title": "Core · asset",
+              "items": [
+                { "title": "AssetsManager", "path": "api/core/asset/AssetsManager.md" },
+                { "title": "Reloadable", "path": "api/core/asset/Reloadable.md" },
+                { "title": "ReloadFailureException", "path": "api/core/asset/ReloadFailureException.md" }
+              ]
+            },
+            {
+              "title": "Core · block",
+              "items": [
+                { "title": "Block", "path": "api/core/block/Block.md" },
+                { "title": "BlockProperties", "path": "api/core/block/BlockProperties.md" },
+                { "title": "BlockState", "path": "api/core/block/BlockState.md" },
+                { "title": "BlockGroup", "path": "api/core/block/BlockGroup.md" },
+                { "title": "BlockStateGroup", "path": "api/core/block/BlockStateGroup.md" },
+                { "title": "BlockModel", "path": "api/core/block/BlockModel.md" }
+              ]
+            },
+            {
+              "title": "Core · language",
+              "items": [
+                { "title": "LanguageType", "path": "api/core/language/LanguageType.md" },
+                { "title": "LanguageProvider", "path": "api/core/language/LanguageProvider.md" }
+              ]
+            },
+            {
+              "title": "Core · light",
+              "items": [
+                { "title": "LightLevel", "path": "api/core/light/LightLevel.md" }
+              ]
+            },
+            {
+              "title": "Core · util",
+              "items": [
+                { "title": "MathUtil", "path": "api/core/util/MathUtil.md" }
+              ]
+            },
+            {
+              "title": "Core · world",
+              "items": [
+                { "title": "WorldTemplate", "path": "api/core/world/WorldTemplate.md" },
+                { "title": "Section", "path": "api/core/world/Section.md" },
+                { "title": "Chunk", "path": "api/core/world/Chunk.md" }
+              ]
+            },
+            {
+              "title": "Client · api",
+              "items": [
+                { "title": "Client", "path": "api/client/Client.md" },
+                { "title": "ClientRegistries", "path": "api/client/api/ClientRegistries.md" },
+                { "title": "ConfigGroup", "path": "api/client/api/ConfigGroup.md" },
+                { "title": "ConfigBlock", "path": "api/client/api/ConfigBlock.md" },
+                { "title": "ConfigValue", "path": "api/client/api/ConfigValue.md" },
+                { "title": "Function", "path": "api/client/api/Function.md" },
+                { "title": "Host", "path": "api/client/api/Host.md" }
+              ]
+            },
+            {
+              "title": "Client · event",
+              "items": [
+                { "title": "Publisher", "path": "api/client/event/Publisher.md" },
+                { "title": "Subscriber", "path": "api/client/event/Subscriber.md" },
+                { "title": "ClientEvent", "path": "api/client/event/ClientEvent.md" },
+                { "title": "Publishers", "path": "api/client/event/Publishers.md" }
+              ]
+            },
+            {
+              "title": "Client · launcher",
+              "items": [
+                { "title": "WindowHost", "path": "api/client/launcher/WindowHost.md" },
+                { "title": "RuntimeContext", "path": "api/client/launcher/RuntimeContext.md" },
+                { "title": "DesktopAssetsManager", "path": "api/client/launcher/DesktopAssetsManager.md" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

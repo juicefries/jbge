@@ -31,6 +31,7 @@ import cn.jbge.block.BlockModel;
 import cn.jbge.block.BlockStateGroup;
 import cn.jbge.language.LanguageProvider;
 import cn.jbge.language.LanguageType;
+import cn.jbge.world.DimensionType;
 import io.github.juicefries.fct.sign.Uninitialized;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
@@ -127,6 +128,8 @@ public final class Registries implements Uninitialized {
      * @see BlockModel
      */
     public final static RegistryKey<BlockModel> BLOCK_MODEL = childToRootRegistry("block_model");
+
+    public final static RegistryKey<DimensionType> DIMENSION_TYPE = childToRootRegistry("dimension_type");
 
     static {
         BLOCK_STATE_GROUP = childToRootRegistry("block_state_group");

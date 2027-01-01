@@ -32,6 +32,7 @@ import cn.jbge.util.MathUtil;
 import io.github.juicefries.fct.util.Region;
 
 @Epb(since = "0.0.4")
+@Deprecated(since = "0.0.5",forRemoval = true)
 public class WorldTemplate {
 
     public final Identifier identifier;
@@ -67,6 +68,9 @@ public class WorldTemplate {
         }
         if (defaultMediumGroup == null) {
             throw new NullPointerException("defaultMediumGroup is null!");
+        }
+        if (!defaultMediumGroup.isLockout()) {
+            throw new IllegalArgumentException("defaultMediumGroup is not locked!");
         }
         this.identifier = identifier;
         this.chunkSectionSize = chunkSectionSize;

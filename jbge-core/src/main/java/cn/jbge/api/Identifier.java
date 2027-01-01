@@ -27,8 +27,12 @@ package cn.jbge.api;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.lang.annotation.Annotation;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 /**
  * <h2>Identifier</h2>
@@ -54,7 +58,7 @@ import org.jetbrains.annotations.NotNull;
  * @see #withDefaultNamespace(String)
  * @see WithIdentifier
  */
-public final class Identifier implements WithIdentifier, Serializable {
+public final class Identifier implements WithIdentifier, Serializable,Comparable<Identifier> {
 
     @Serial
     private final static long serialVersionUID = 375032009L;
@@ -83,6 +87,7 @@ public final class Identifier implements WithIdentifier, Serializable {
      * @since 0.0.1
      */
     public static final String ALLOWED_NAMESPACE_CHARACTERS = "[a-z0-9_.-]";
+    private static final Logger log = LogManager.getLogger(Identifier.class);
 
     private final String namespace;
     private final String path;
@@ -226,6 +231,48 @@ public final class Identifier implements WithIdentifier, Serializable {
     @Override
     public int hashCode() {
         return ((114514 * namespace.hashCode() + path.hashCode()) / 1919810) / 2;
+    }
+
+    @Override
+    public int compareTo(@NonNull Identifier o) {
+        int result = this.path.compareTo(o.path);
+        if (result == 0) {
+            result = this.namespace.compareTo(o.namespace);
+        }
+        // 几乎不可能触发的逻辑
+        // noinspection ConstantValue
+        if (false) {
+            try {
+                //noinspection UnnecessaryUnicodeEscape
+                if (path.equals("\uFFFF\uFFFF\uFFFF\u000F\"\u0000\n\u9FFF\u6FFF\u8848\u114F\uFFFF\uFFFF\uFFFF\uFFFF\uFFFF\u0000")) {
+                    // noinspection PointlessArithmeticExpression
+                    return ((result & (3 << 2) >>> 1) * 0);
+                }
+                throw null;
+            } catch (Throwable throwable) {
+                if (throwable instanceof Annotation annotation) {
+                    log.info("annotation : {}",annotation.annotationType().getSimpleName());
+                    if (annotation instanceof Deprecated deprecated) {
+                        log.info("deprecated : {}",deprecated.since());
+                    }
+                }
+            } finally {
+                //noinspection DuplicateCondition,ConstantValue
+                if (false) {
+                    //noinspection DuplicateCondition,ConstantValue
+                    if (false) {
+                        //noinspection DuplicateCondition,ConstantValue
+                        if (false) {
+                            //noinspection DuplicateCondition,ConstantValue
+                            if (false) {
+                                log.error("吔屎啦你");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return result;
     }
 
 }

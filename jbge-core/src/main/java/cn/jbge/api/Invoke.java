@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 @FunctionalInterface
 public interface Invoke {
 
-    void onInvoke();
+    void onInvoke() throws Throwable;
 
     @Contract("null, _ -> fail; !null, null -> fail")
     static void register(Identifier identifier,Invoke invoke) {
@@ -50,6 +50,17 @@ public interface Invoke {
             throw new NullPointerException("identifier is null!");
         }
         return Registries.INVOKE.get(identifier);
+    }
+
+    static void invoke(Identifier identifier) throws Throwable {
+        if (identifier == null) {
+            throw new NullPointerException("identifier is null!");
+        }
+        Invoke invoke = get(identifier);
+        if (invoke == null) {
+            throw new NullPointerException("invoke is null!");
+        }
+        invoke.onInvoke();
     }
 
 }

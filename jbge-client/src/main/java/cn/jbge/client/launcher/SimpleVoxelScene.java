@@ -137,7 +137,7 @@ final class SimpleVoxelScene implements AutoCloseable {
                         + 1.2 * Math.cos(z * 0.27)
                         + 0.9 * Math.sin((x + z) * 0.35);
                 int top = (int) Math.round(4.0 + wave);
-                top = Math.max(2, Math.min(WORLD_SIZE_Y - 2, top));
+                top = Math.clamp(top, 2, WORLD_SIZE_Y - 2);
                 for (int y = 0; y < top; y++) {
                     result.set(x, y, z, y == top - 1 ? grass : dirt);
                 }
@@ -167,7 +167,7 @@ final class SimpleVoxelScene implements AutoCloseable {
         long now = System.nanoTime();
         double delta = lastFrameNanos == 0L ? 1.0 / 60.0 : (now - lastFrameNanos) / 1e9;
         lastFrameNanos = now;
-        delta = Math.max(1.0 / 240.0, Math.min(delta, 0.05));
+        delta = Math.clamp(delta, 1.0 / 240.0, 0.05);
 
         boolean focused = GLFW.glfwGetWindowAttrib(window, GLFW.GLFW_FOCUSED) == GLFW.GLFW_TRUE;
         handleMouseLook(focused);
@@ -197,7 +197,7 @@ final class SimpleVoxelScene implements AutoCloseable {
         lastMouseY = position[1];
         yaw += (float) dx * MOUSE_SENSITIVITY;
         pitch -= (float) dy * MOUSE_SENSITIVITY;
-        pitch = Math.max(-1.5f, Math.min(1.5f, pitch));
+        pitch = Math.clamp(pitch, -1.5f, 1.5f);
     }
 
     private void handleMovement(float delta) {

@@ -27,11 +27,12 @@ package cn.jbge.block;
 
 import cn.jbge.api.Identifier;
 import cn.jbge.api.Registrable;
+import cn.jbge.api.Registrable2;
 import cn.jbge.api.WithIdentifier;
 import java.io.Serial;
 import java.io.Serializable;
 
-public final class Block implements Registrable<Block>, WithIdentifier, Serializable {
+public final class Block implements Registrable2<Block>, WithIdentifier, Serializable {
 
     @Serial
     private final static long serialVersionUID = 1145141919810L;
@@ -70,11 +71,6 @@ public final class Block implements Registrable<Block>, WithIdentifier, Serializ
 
     public BlockModel getModel() {
         return model;
-    }
-
-    @Override
-    public Block quote() {
-        return this;
     }
 
     @Override

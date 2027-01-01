@@ -23,7 +23,9 @@
 | `int order` | `0` | `getOrder()` / `setOrder(int)` |
 | `boolean initialized` | `false` | `isInitialized()` / `setInitialized(boolean)` |
 
-`entrypoints` 的键是入口种类（如 `main`、`client`），值是入口类名列表。`dependencies` 保存依赖的模组 ID。`source` 是 `builtin` 或 `mods/xxx.jar` 这类来源标记。
+`entrypoints` 的键是入口种类（`main`、`client`、`server`），值是入口类名列表；默认加载器只为清单中实际声明且非空的入口种类添加键。`dependencies` 保存依赖的模组 ID，即清单 `depends` 中除 `java` 外的键；具体版本约束和完整清单不在这里，通过 `ModLoader.getManifest(id)` 或 `ModLoader.getManifests()` 读取 `ModManifest`。`source` 是 `builtin` 或 `mods/xxx.jar` 这类来源标记。
+
+`order` 是加载顺序（从 0 开始，核心模组 `jbge` 排在最前）；`initialized` 表示该模组在当前宿主上是否已完成初始化。默认加载器在初始化后写入这些值，并据此生成 `mods/index.json`。
 
 `toString()` 返回 `id@version`。
 
@@ -31,4 +33,4 @@
 
 DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### 日期-2026-12-26
+##### 日期-2027-01-01

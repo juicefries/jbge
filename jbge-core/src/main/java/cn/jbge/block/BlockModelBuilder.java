@@ -26,6 +26,7 @@
 package cn.jbge.block;
 
 import cn.jbge.api.Identifier;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -41,8 +42,8 @@ import java.util.Set;
  * <h2>BlockModelBuilder</h2>
  *
  * <p>
- *     A package-private builder for assembling {@link BlockModel} instances at
- *     runtime without reading a model file.
+ *     A public, experimental builder for assembling {@link BlockModel} instances
+ *     at runtime without reading a model file.
  *     <br>
  *     The builder mirrors the data of a model definition: texture definitions,
  *     declared texture variables and their assignments, elements and variants.
@@ -53,8 +54,7 @@ import java.util.Set;
  *     every texture assignment and every face variable reference must resolve
  *     when the model is built.
  *     <br>
- *     This class and its constructor are package-private so runtime model
- *     assembly is only exposed inside {@code cn.jbge.block}.
+ *     This API is experimental and may change in future versions.
  * </p>
  *
  * @author juicefries
@@ -66,7 +66,8 @@ import java.util.Set;
  * @see BlockModel.TextureDefinition
  * @see BlockModel.Element
  */
-final class BlockModelBuilder {
+@ApiStatus.Experimental
+public final class BlockModelBuilder {
 
     private final Identifier identifier;
     private String modelSource = "custom";
@@ -88,7 +89,7 @@ final class BlockModelBuilder {
      * @throws NullPointerException if {@code identifier} is {@code null}
      * @since 0.0.4
      */
-    BlockModelBuilder(@NotNull Identifier identifier) {
+    public BlockModelBuilder(@NotNull Identifier identifier) {
         this.identifier = Objects.requireNonNull(identifier, "identifier");
     }
 
@@ -109,7 +110,7 @@ final class BlockModelBuilder {
      * @since 0.0.4
      * @see BlockModel#of(Identifier)
      */
-    static @NotNull BlockModel of(@NotNull Identifier identifier) {
+    public static @NotNull BlockModel of(@NotNull Identifier identifier) {
         return BlockModel.of(identifier);
     }
 
@@ -129,7 +130,7 @@ final class BlockModelBuilder {
      * @throws IllegalArgumentException if {@code modelSource} is blank
      * @since 0.0.4
      */
-    BlockModelBuilder modelSource(@NotNull String modelSource) {
+    public BlockModelBuilder modelSource(@NotNull String modelSource) {
         Objects.requireNonNull(modelSource, "modelSource");
         if (modelSource.isBlank()) {
             throw new IllegalArgumentException("modelSource is blank!");
@@ -150,7 +151,7 @@ final class BlockModelBuilder {
      * @throws NullPointerException if {@code definition} is {@code null}
      * @since 0.0.4
      */
-    BlockModelBuilder texture(@NotNull BlockModel.TextureDefinition definition) {
+    public BlockModelBuilder texture(@NotNull BlockModel.TextureDefinition definition) {
         Objects.requireNonNull(definition, "definition");
         textures.put(definition.name(), definition);
         return this;
@@ -172,7 +173,7 @@ final class BlockModelBuilder {
      * @throws IllegalArgumentException if the name, type or file name is blank
      * @since 0.0.4
      */
-    BlockModelBuilder texture(@NotNull String name, @NotNull Identifier path,
+    public BlockModelBuilder texture(@NotNull String name, @NotNull Identifier path,
                               @NotNull String type, @NotNull String texture) {
         return texture(new BlockModel.TextureDefinition(name, path, type, texture));
     }
@@ -191,7 +192,7 @@ final class BlockModelBuilder {
      * @throws IllegalArgumentException if a map key does not match the definition name
      * @since 0.0.4
      */
-    BlockModelBuilder textures(@NotNull Map<String, BlockModel.TextureDefinition> textures) {
+    public BlockModelBuilder textures(@NotNull Map<String, BlockModel.TextureDefinition> textures) {
         Objects.requireNonNull(textures, "textures");
         for (Map.Entry<String, BlockModel.TextureDefinition> entry : textures.entrySet()) {
             String name = Objects.requireNonNull(entry.getKey(), "texture name");
@@ -219,7 +220,7 @@ final class BlockModelBuilder {
      * @throws IllegalArgumentException if {@code variable} is blank
      * @since 0.0.4
      */
-    BlockModelBuilder textureVariable(@NotNull String variable) {
+    public BlockModelBuilder textureVariable(@NotNull String variable) {
         Objects.requireNonNull(variable, "variable");
         if (variable.isBlank()) {
             throw new IllegalArgumentException("Texture variable name must not be blank!");
@@ -245,7 +246,7 @@ final class BlockModelBuilder {
      * @throws IllegalArgumentException if {@code variable} is blank or {@code reference} is not a valid {@code #texture} reference
      * @since 0.0.4
      */
-    BlockModelBuilder textureVariable(@NotNull String variable, @NotNull String reference) {
+    public BlockModelBuilder textureVariable(@NotNull String variable, @NotNull String reference) {
         Objects.requireNonNull(variable, "variable");
         Objects.requireNonNull(reference, "reference");
         if (variable.isBlank()) {
@@ -272,7 +273,7 @@ final class BlockModelBuilder {
      * @throws IllegalArgumentException if any variable is blank
      * @since 0.0.4
      */
-    BlockModelBuilder textureVariables(@NotNull Collection<String> variables) {
+    public BlockModelBuilder textureVariables(@NotNull Collection<String> variables) {
         Objects.requireNonNull(variables, "variables");
         for (String variable : variables) {
             textureVariable(variable);
@@ -292,7 +293,7 @@ final class BlockModelBuilder {
      * @throws NullPointerException if {@code element} is {@code null}
      * @since 0.0.4
      */
-    BlockModelBuilder element(@NotNull BlockModel.Element element) {
+    public BlockModelBuilder element(@NotNull BlockModel.Element element) {
         Objects.requireNonNull(element, "element");
         elements.add(element);
         return this;
@@ -310,7 +311,7 @@ final class BlockModelBuilder {
      * @throws NullPointerException if {@code elements} or any element is {@code null}
      * @since 0.0.4
      */
-    BlockModelBuilder elements(@NotNull Collection<? extends BlockModel.Element> elements) {
+    public BlockModelBuilder elements(@NotNull Collection<? extends BlockModel.Element> elements) {
         Objects.requireNonNull(elements, "elements");
         for (BlockModel.Element element : elements) {
             element(element);
@@ -333,7 +334,7 @@ final class BlockModelBuilder {
      * @throws IllegalArgumentException if {@code name} is blank or the identifier differs
      * @since 0.0.4
      */
-    BlockModelBuilder variant(@NotNull String name, @NotNull BlockModelBuilder variant) {
+    public BlockModelBuilder variant(@NotNull String name, @NotNull BlockModelBuilder variant) {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(variant, "variant");
         if (name.isBlank()) {
@@ -363,7 +364,7 @@ final class BlockModelBuilder {
      * @since 0.0.4
      * @see BlockModel
      */
-    BlockModel build() {
+    public BlockModel build() {
         Map<String, BlockModel> builtVariants = new LinkedHashMap<>();
         for (Map.Entry<String, BlockModelBuilder> entry : variants.entrySet()) {
             builtVariants.put(entry.getKey(), entry.getValue().buildVariant(entry.getKey()));

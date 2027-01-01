@@ -36,15 +36,16 @@ package cn.jbge.api;
  *
  * @author juicefries
  * @since 0.0.1
- * @version 0.0.1
+ * @version 1.1
  */
 @FunctionalInterface
-public interface ModInitializer {
+public interface ModInitializer extends Initializer {
 
     /**
      * During initialization.
      * @since 0.0.1
      */
+    @Override
     void onInitialize();
 
 }

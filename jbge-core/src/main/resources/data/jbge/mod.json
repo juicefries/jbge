@@ -1,23 +1,27 @@
 {
-  "schemaVersion" : 1,
-  "id" : "jbge",
-  "writtenName" : "JavaBlockGameEngine",
-  "abbreviation" : ["jbge","JBGE","java-block-game-engine"],
-  "version" : "${version}",
-  "description": ["That's right, in actual operation JBGE also counts as a file, at least I personally find that very interesting."],
-  "authors" : ["juicefries"],
-  "contact": {
-    "homepage" : "https://jbge.cn/",
-    "sources" : "https://github.com/juicefries/jbge"
-  },
-  "licenses" : {
-    "license" : "MIT"
-  },
-  "entrypoints" : {
-    "main" : "cn.jbge.JavaBlockGameEngine"
-  },
-  "depends" : {
-    "jbge" : "~all",
-    "java": ">=25"
-  }
+    "schemaVersion" : 1,
+    "id" : "jbge",
+    "writtenName" : "JavaBlockGameEngine",
+    "abbreviation" : ["jbge", "JBGE", "java-block-game-engine"],
+    "version" : "${version}",
+    "description" : ["That's right, in actual operation JBGE also counts as a file, at least I personally find that very interesting."],
+    "authors" : ["juicefries"],
+    "contact" : {
+        "homepage" : "https://jbge.cn/",
+        "sources" : "https://github.com/juicefries/jbge"
+    },
+    "licenses" : {
+        "license" : "MIT"
+    },
+    "environment" : "*",
+    "entrypoints" : {
+        "main" : "cn.jbge.JavaBlockGameEngine"
+    },
+    "depends" : {
+        "jbge" : {
+            "version" : "${version}",
+            "compatible_version" : ["${compatibles}"]
+        },
+        "java" : ">=${java}"
+    }
 }

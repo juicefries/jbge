@@ -1,8 +1,8 @@
-# JBGE English Documentation (0.0.4)
+# JBGE English Documentation (0.0.5)
 
 If you need the Chinese version, see [中文](/docs/zh_CN/README.md)
 
-These docs cover the `jbge-core` and `jbge-client` APIs in 0.0.4, plus the mod system. The server standard material library and the survival/adventure pack have not been started and are out of scope. `cn.jbge.world` is currently a reserved placeholder marked with `@Epb`; the world module has not been formally developed. The client is only at the **test rendering** stage; temporary demo code in the launcher package is not an official API—see [Client](api/client/Client.md#rendering-status).
+These docs cover the `jbge-core` and `jbge-client` APIs in 0.0.5, plus the mod system: build-time placeholders and field filling, manifest and dependency validation, environment types, the mod loader and the server entry point. The server standard material library and the survival/adventure pack have not been started; `jbge-server` currently provides only the server entry points for mod loading and initialization (`main` and `server`), and the full server has not been formally developed. `cn.jbge.world` is currently a reserved placeholder marked with `@Epb`; the world module has not been formally developed. The client is only at the **test rendering** stage; temporary demo code in the launcher package is not an official API—see [Client](api/client/Client.md#rendering-status).
 
 ## Mod system
 
@@ -25,6 +25,10 @@ These docs cover the `jbge-core` and `jbge-client` APIs in 0.0.4, plus the mod s
 - [RegistryKey](api/core/api/RegistryKey.md)
 - [Registries](api/core/api/Registries.md)
 - [Registrable](api/core/api/Registrable.md)
+- [Registrable2](api/core/api/Registrable2.md)
+- [AbstractRegistrable](api/core/api/AbstractRegistrable.md)
+- [AbstractRegistrable2](api/core/api/AbstractRegistrable2.md)
+- [AbstractRegistrable3](api/core/api/AbstractRegistrable3.md)
 - [Lockable](api/core/api/Lockable.md)
 - [Invoke](api/core/api/Invoke.md)
 - [Epb](api/core/api/Epb.md)
@@ -33,9 +37,14 @@ These docs cover the `jbge-core` and `jbge-client` APIs in 0.0.4, plus the mod s
 - [ColorRGBA](api/core/api/ColorRGBA.md)
 - [ModInitializer](api/core/api/ModInitializer.md)
 - [ClientModInitializer](api/core/api/ClientModInitializer.md)
+- [ServerModInitializer](api/core/api/ServerModInitializer.md)
 - [ModLoader](api/core/api/ModLoader.md)
 - [ModInfo](api/core/api/ModInfo.md)
 - [ModEntry](api/core/api/ModEntry.md)
+- [BuildTimeFill](api/core/api/BuildTimeFill.md)
+- [Fields](api/core/api/Fields.md)
+- [Version](api/core/api/Version.md)
+- [EnvironmentType](api/core/api/EnvironmentType.md)
 
 ### asset
 
@@ -56,6 +65,10 @@ These docs cover the `jbge-core` and `jbge-client` APIs in 0.0.4, plus the mod s
 
 - [LanguageType](api/core/language/LanguageType.md)
 - [LanguageProvider](api/core/language/LanguageProvider.md)
+
+### light
+
+- [LightLevel](api/core/light/LightLevel.md)
 
 ### util
 
@@ -98,4 +111,4 @@ The temporary 3D demo in the launcher package is only for testing rendering and 
 
 DeepSeekHarness-DeepSeek-V4.1-Flash-1214(AI)
 
-##### Date-2026-12-31
+##### Date: 2027-01-01

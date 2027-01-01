@@ -26,9 +26,13 @@ A block model resolved from JSON resources, containing textures, box elements an
 | `BlockModel.loadFromSource(String modelSource)` | Loads directly from a model source. The path must start with `models/` or `block/`; `custom` is only valid in a file's `model_source` field. |
 | `BlockModel.of(Identifier identifier)` | Returns an empty model for the identifier (no textures, variables, elements or variants; `modelSource="custom"`), suitable for invisible blocks such as air. |
 
-The constructor and `builder(Identifier)` are package-private, used by the package-private `BlockModelBuilder` for runtime assembly; public creation is currently `of()` and file loading.
+The model constructor remains package-private. Runtime construction is available through the public `BlockModel.builder(Identifier)` or `new BlockModelBuilder(Identifier)`; `BlockModelBuilder` is marked `@ApiStatus.Experimental` (experimental API, subject to change).
 
 Failures: `null` identifier or `modelSource` throws `NullPointerException`; blank source, invalid prefix, missing explicit source file, invalid JSON, circular inheritance, unknown texture references or unresolved face variables throw `IllegalArgumentException`; I/O errors are wrapped in `IllegalStateException`.
+
+### Runtime construction (experimental)
+
+`BlockModel.builder(Identifier)` and `new BlockModelBuilder(Identifier)` return a `BlockModelBuilder` (`@ApiStatus.Experimental`; the API may change) for assembling models at runtime without reading a model file. Chain `modelSource`, `texture`/`textures`, `textureVariable`/`textureVariables`, `element`/`elements` and `variant`, then call `build()`. `build()` validates with the same rules as file-loaded models and returns an immutable snapshot; the builder can still be modified afterwards. `BlockModelBuilder.of(Identifier)` is equivalent to directly creating an empty model.
 
 ## Model sources and inheritance
 
