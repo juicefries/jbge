@@ -6,8 +6,8 @@
     <title data-i18n="title.home">JBGE · Java Block Game Engine</title>
     <meta name="description" content="JBGE 是一个个人兴趣项目：Java 方块游戏，顺带支持模组，勉强算半个引擎。更新不定，不建议使用。">
     <link rel="icon" href="icon.png">
-<link rel="stylesheet" href="assets/site.css?v=2027010101">
-<script src="assets/i18n.js?v=2027010101"></script>
+<link rel="stylesheet" href="assets/site.css?v=2027010208">
+<script src="assets/i18n.js?v=2027010204"></script>
 </head>
 <body>
 
@@ -30,97 +30,276 @@
     </div>
 </header>
 
-<main>
-    <section class="hero">
-        <div class="container hero-grid">
-            <div>
-                <div class="kicker" data-i18n-html="hero.kicker"><b>0.0.5</b> · 桌面端</div>
-                <h1>JBGE</h1>
-                <p class="tagline" data-i18n="hero.tagline">兴趣项目，更新随缘，不建议使用。</p>
-                <p class="lead" data-i18n="hero.lead">
-                    名字叫 Java 方块游戏引擎，但现在它基本上就是个游戏。当前主要做桌面端，模组功能也只是勉强算半个引擎。这是个人兴趣项目，更新不定；真想做东西，建议去看别的成熟项目，别把时间花在这儿。
-                </p>
-                <div class="hero-actions">
-                    <a class="btn btn-primary" href="docs.html" data-i18n="hero.docs">读文档</a>
-                    <a class="btn" href="https://github.com/juicefries/jbge" target="_blank" rel="noopener" data-i18n="hero.github">看源码</a>
-                </div>
+<main class="home-main">
+    <section class="home-hero">
+        <div class="home-hero-bg" aria-hidden="true">
+            <span class="home-orb home-orb-a"></span>
+            <span class="home-orb home-orb-b"></span>
+            <span class="home-orb home-orb-c"></span>
+        </div>
+        <div class="container">
+            <div class="home-ribbon">
+                <span class="home-ribbon-dot"></span>
+                <span data-i18n="home.ribbon">JBGE 2026 年度发布会 · 全程以文本形式召开</span>
+                <span class="home-ribbon-arrow" aria-hidden="true">→</span>
             </div>
-            <div class="hero-visual">
-                <div class="window-card">
-                    <div class="window-bar"><i></i><i></i><i></i><span>jbge-client · 0.0.5</span></div>
-                    <div class="window-body">
-                        <div><span class="ln">[main/INFO]</span> <span class="muted">DesktopModLoader</span> - Discovered <span class="ok">2</span> mod(s):</div>
-                        <div>&nbsp;&nbsp; - <span class="str">jbge</span>@0.0.5</div>
-                        <div>&nbsp;&nbsp; - <span class="str">jbge-client</span>@0.0.5</div>
-                        <div><span class="ln">[main/INFO]</span> <span class="muted">DesktopClientBootstrap</span> - Mod loading finished, <span class="ok">2</span> mod(s) discovered, <span class="ok">2</span> initialized.</div>
-                        <div><span class="ln">[main/INFO]</span> <span class="muted">ClientEntrance</span> - Run finished, program exited.</div>
+            <div class="home-hero-grid">
+                <div class="home-hero-copy">
+                    <div class="kicker" data-i18n-html="hero.kicker"><b>0.0.5</b> · 桌面端</div>
+                    <h1 class="home-title">
+                        <span class="home-title-name">JBGE</span>
+                        <span class="home-title-slogan" data-i18n="home.heroTitle">让每一个方块，都有企业级体验。</span>
+                    </h1>
+                    <p class="home-tagline" data-i18n="home.tagline">一个兴趣项目，更新随缘，不建议使用。</p>
+                    <p class="home-lead" data-i18n="home.lead">JBGE 是面向下一个十年的全栈方块游戏引擎，自带模组系统、注册表、方块模型、现代渲染与完整文档。不过现阶段它主要会做三件事：放方块、挖方块，以及真诚地建议你去看别的成熟项目。</p>
+                    <div class="home-hero-actions">
+                        <a class="home-btn home-btn-primary" href="docs.html"><span data-i18n="hero.docs">免费开始 · 读文档</span><span class="home-btn-arrow" aria-hidden="true">→</span></a>
+                        <a class="home-btn home-btn-ghost" href="https://github.com/juicefries/jbge" target="_blank" rel="noopener"><span data-i18n="hero.github">预约演示 · 看源码</span></a>
                     </div>
+                    <p class="home-hero-note" data-i18n="home.note">无需信用卡 · 无需注册 · 因为根本没有账号系统</p>
+                </div>
+                <div class="home-hero-visual">
+                    <div class="home-visual-ring" aria-hidden="true"></div>
+                    <div class="window-card home-window">
+                        <div class="window-bar"><i></i><i></i><i></i><span>jbge-client · 0.0.5</span><em class="home-win-live">LIVE</em></div>
+                        <div class="window-body">
+                            <div><span class="ln">[main/INFO]</span> <span class="muted">DesktopModLoader</span> - Discovered <span class="ok">2</span> mod(s):</div>
+                            <div>&nbsp;&nbsp; - <span class="str">jbge</span>@0.0.5</div>
+                            <div>&nbsp;&nbsp; - <span class="str">jbge-client</span>@0.0.5</div>
+                            <div><span class="ln">[main/INFO]</span> <span class="muted">DesktopClientBootstrap</span> - Mod loading finished, <span class="ok">2</span> mod(s) discovered, <span class="ok">2</span> initialized.</div>
+                            <div><span class="ln">[main/INFO]</span> <span class="muted">ClientEntrance</span> - Run finished, program exited.</div>
+                            <div class="home-window-metrics">
+                                <div><span data-i18n="home.window.mods">已加载模组</span><strong>2</strong></div>
+                                <div><span data-i18n="home.window.blocks">方块种类</span><strong>2+</strong></div>
+                                <div><span data-i18n="home.window.status">当前状态</span><strong data-i18n="home.window.statusValue">能跑</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="home-float home-float-a"><span class="home-float-dot"></span><span>MIT License</span></div>
+                    <div class="home-float home-float-b"><b>2</b><small data-i18n="home.float.mods">个模组已加载</small></div>
+                    <div class="home-float home-float-c"><span>★</span><span data-i18n="home.float.stars">GitHub Stars 正在统计中</span></div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="section">
+    <section class="home-trust">
         <div class="container">
-            <div class="section-head">
-                <h2 data-i18n="feat.title">现在是什么样</h2>
-                <p data-i18n="feat.desc">兴趣项目，没什么大计划，先把游戏做出来。</p>
+            <div class="home-trust-inner">
+                <p class="home-trust-label" data-i18n="home.trust.label">站在巨人的肩膀上（合法的那种）</p>
+                <div class="home-logos" aria-label="Open source dependencies">
+                    <span>Gradle</span><span>LWJGL</span><span>Log4j</span><span>Gson</span><span>JOML</span><span>FCT</span>
+                </div>
             </div>
-            <div class="cards">
-                <div class="card">
-                    <h3><span class="ico">▣</span><span data-i18n="feat.game.title">先做游戏</span></h3>
-                    <p data-i18n="feat.game.body">主要目标就是做出一个能玩的方块游戏。</p>
-                </div>
-                <div class="card">
-                    <h3><span class="ico">◫</span><span data-i18n="feat.half.title">半个引擎</span></h3>
-                    <p data-i18n="feat.half.body">模组加载和 API 顺手做了，可以写模组，但别拿它当正经引擎。</p>
-                </div>
-                <div class="card">
-                    <h3><span class="ico">◨</span><span data-i18n="feat.desktop.title">只做桌面端</span></h3>
-                    <p data-i18n="feat.desktop.body">LWJGL 和 OpenGL 打底，目前只考虑桌面端，其他平台先不管。</p>
-                </div>
-                <div class="card">
-                    <h3><span class="ico">⊙</span><span data-i18n="feat.mit.title">MIT</span></h3>
-                    <p data-i18n="feat.mit.body">代码以 MIT License 发布，文档和许可证都在仓库里。</p>
-                </div>
+            <p class="home-trust-note" data-i18n="home.trust.note">* 以上均为开源依赖或自家模块，不是客户，也不代表他们为本站背书。</p>
+        </div>
+    </section>
+
+    <div class="home-ticker" aria-label="Site banter">
+        <div class="home-ticker-track">
+            <div class="home-ticker-group">
+                <span class="home-vent-card vent-0" data-i18n="home.ticker.1">作者之后大概要靠 vibe coding 了</span>
+                <span class="home-vent-card vent-1" data-i18n="home.ticker.2">作者真的会去写文档吗？</span>
+                <span class="home-vent-card vent-2" data-i18n="home.ticker.3">这个页面估计只会有作者自己看</span>
+                <span class="home-vent-card vent-3" data-i18n="home.ticker.4">0 人关心，1 人自娱自乐</span>
+                <span class="home-vent-card vent-0" data-i18n="home.ticker.5">更新随缘，Bug 也是</span>
+                <span class="home-vent-card vent-1" data-i18n="home.ticker.6">Star 不 Star 的无所谓，反正也没人看</span>
+            </div>
+            <div class="home-ticker-group" aria-hidden="true">
+                <span class="home-vent-card vent-0" data-i18n="home.ticker.1">作者之后大概要靠 vibe coding 了</span>
+                <span class="home-vent-card vent-1" data-i18n="home.ticker.2">作者真的会去写文档吗？</span>
+                <span class="home-vent-card vent-2" data-i18n="home.ticker.3">这个页面估计只会有作者自己看</span>
+                <span class="home-vent-card vent-3" data-i18n="home.ticker.4">0 人关心，1 人自娱自乐</span>
+                <span class="home-vent-card vent-0" data-i18n="home.ticker.5">更新随缘，Bug 也是</span>
+                <span class="home-vent-card vent-1" data-i18n="home.ticker.6">Star 不 Star 的无所谓，反正也没人看</span>
+            </div>
+        </div>
+    </div>
+
+    <section class="home-section">
+        <div class="container">
+            <div class="home-section-head">
+                <span class="home-eyebrow" data-i18n="home.feat.eyebrow">01 — 为什么选择 JBGE</span>
+                <h2 data-i18n="home.feat.title">看起来像未来，用起来像个人项目。</h2>
+                <p data-i18n="home.feat.desc">我们把一个个人兴趣项目，认真包装成了企业级平台。好消息是：东西真的能跑；更好的消息是：我们从不假装它很成熟。</p>
+            </div>
+            <div class="home-bento">
+                <article class="home-feature span-2">
+                    <div class="home-feature-icon">▦</div>
+                    <h3 data-i18n="home.f1.title">全栈式方块管理</h3>
+                    <p data-i18n="home.f1.body">从放置、破坏到渲染，一个方块的一生都被妥善管理。目前已支持草方块与泥土，并且为未来可能出现的第三种方块预留了充足的想象空间。</p>
+                    <div class="home-block-stack" aria-hidden="true"><i class="is-grass"></i><i class="is-dirt"></i><i class="is-grass"></i><i class="is-dirt"></i><i class="is-dirt"></i></div>
+                    <div class="home-feature-tag" data-i18n="home.f1.tag">草方块 · 泥土 · 以及理论上可以存在的其他方块</div>
+                </article>
+                <article class="home-feature">
+                    <div class="home-feature-icon">◫</div>
+                    <h3 data-i18n="home.f2.title">半个引擎</h3>
+                    <p data-i18n="home.f2.body">自带模组加载、注册表、BlockState、BlockModel 与语言系统。距离完整引擎，只差一个完整游戏。</p>
+                </article>
+                <article class="home-feature">
+                    <div class="home-feature-icon">◨</div>
+                    <h3 data-i18n="home.f3.title">桌面优先</h3>
+                    <p data-i18n="home.f3.body">LWJGL 3 + OpenGL 打底，目前只考虑桌面端。不是不做移动端，是排期还没排到地球毁灭之后。</p>
+                </article>
+                <article class="home-feature">
+                    <div class="home-feature-icon">◎</div>
+                    <h3 data-i18n="home.f4.title">可观测性拉满</h3>
+                    <p data-i18n="home.f4.body">模组加载、语言载入、模型重建都有日志。出问题时你不一定知道怎么修，但至少知道日志在哪。</p>
+                </article>
+                <article class="home-feature">
+                    <div class="home-feature-icon">✎</div>
+                    <h3 data-i18n="home.f5.title">文档驱动开发</h3>
+                    <p data-i18n="home.f5.body">公开 API 配齐 Javadoc 与中英文网页文档。开发速度，已经明显跟不上写文档的速度。</p>
+                </article>
+                <article class="home-feature span-3">
+                    <div class="home-feature-icon">✦</div>
+                    <h3 data-i18n="home.f6.title">MIT 开放治理</h3>
+                    <p data-i18n="home.f6.body">源码公开、文档公开、许可证也公开。没有董事会，也没有融资计划；唯一股东是作者本人，且对项目发展方向基本没有意见。</p>
+                    <div class="home-feature-tag" data-i18n="home.f6.tag">0 轮融资 · 0 位员工 · 1 位作者</div>
+                </article>
             </div>
         </div>
     </section>
 
-    <section class="section">
+    <section class="home-section home-section-alt">
         <div class="container">
-            <div class="section-head">
-                <h2 data-i18n="state.title">现在的模块</h2>
-                <p data-i18n="state.desc">只列现在有的，没做的以后再说。</p>
+            <div class="home-section-head">
+                <span class="home-eyebrow" data-i18n="home.products.eyebrow">02 — 产品矩阵</span>
+                <h2 data-i18n="home.products.title">一个项目，三个听起来很厉害的名字</h2>
+                <p data-i18n="home.products.desc">覆盖从核心 API 到桌面客户端的完整链路。服务端也在，只是还没有完全到场。</p>
             </div>
-            <div class="modules">
-                <div class="module">
-                    <span class="path">jbge-core</span>
-                    <p data-i18n="state.core">模组加载、注册表、方块与模型、语言和资源等基础 API。</p>
-                </div>
-                <div class="module">
-                    <span class="path">jbge-client</span>
-                    <p data-i18n="state.client">桌面客户端：窗口、配置、事件，目前还在测试渲染。</p>
-                </div>
-                <div class="module">
-                    <span class="path">...</span>
-                    <p data-i18n="state.rest">服务端入口已有雏形，世界场景尚未正式实现；模组系统仍在持续完善。</p>
-                </div>
+            <div class="home-products">
+                <article class="home-product">
+                    <div class="home-product-top"><span class="home-product-code">jbge-core</span><span class="home-chip home-chip-ok" data-i18n="home.p1.status">已落地</span></div>
+                    <h3 data-i18n="home.p1.title">核心引擎</h3>
+                    <p data-i18n="home.p1.body">模组加载、注册表、方块与模型、语言、资源管理……你写模组时需要的东西，基本都在这里。</p>
+                    <div class="home-product-tags"><span>Java 25</span><span>Mod Loader</span><span>BlockModel</span></div>
+                </article>
+                <article class="home-product">
+                    <div class="home-product-top"><span class="home-product-code">jbge-client</span><span class="home-chip home-chip-ok" data-i18n="home.p2.status">可用</span></div>
+                    <h3 data-i18n="home.p2.title">桌面客户端</h3>
+                    <p data-i18n="home.p2.body">窗口、配置、事件循环与测试渲染。能打开一个窗口，已经比大多数只活在 README 里的项目强了。</p>
+                    <div class="home-product-tags"><span>LWJGL 3.4</span><span>OpenGL</span><span>Desktop</span></div>
+                </article>
+                <article class="home-product">
+                    <div class="home-product-top"><span class="home-product-code">jbge-server</span><span class="home-chip home-chip-wip" data-i18n="home.p3.status">早期预览</span></div>
+                    <h3 data-i18n="home.p3.title">服务端</h3>
+                    <p data-i18n="home.p3.body">入口已有雏形，世界与场景尚未正式实现。暂时可以理解为一个很有野心的预留文件夹。</p>
+                    <div class="home-product-tags"><span>Entrypoint</span><span>World</span><span>Soon™</span></div>
+                </article>
             </div>
-            <p style="margin-top:18px;color:var(--dim);font-size:13px;font-family:var(--mono)">
-                Java 25 · Gradle · LWJGL 3.4 · Log4j · Gson
-            </p>
+            <div class="home-stack">
+                <span class="home-stack-label" data-i18n="home.stack.label">技术栈</span>
+                <span>Java 25</span><span>Gradle</span><span>LWJGL 3.4</span><span>OpenGL</span><span>Log4j</span><span>Gson</span><span>MIT</span>
+            </div>
         </div>
     </section>
 
-    <section class="section">
+    <section class="home-section">
         <div class="container">
-            <div class="cta">
-                <div>
-                    <h2 data-i18n="cta.title">想随便看看？</h2>
-                    <p data-i18n="cta.body">文档里只有目前实际有的东西。真要正经做项目，还是去看别的成熟项目吧。</p>
+            <div class="home-section-head center">
+                <span class="home-eyebrow" data-i18n="home.voice.eyebrow">03 — 客户之声</span>
+                <h2 data-i18n="home.voice.title">他们都在说什么</h2>
+                <p data-i18n="home.voice.desc">以下评价全部真实，只是评价者都不太独立。</p>
+            </div>
+            <div class="home-quotes">
+                <figure class="home-quote">
+                    <div class="home-quote-stars" aria-hidden="true">★★★★★</div>
+                    <blockquote data-i18n="home.q1.text">“用了 JBGE 之后，我终于意识到：原来引擎真的可以只有半个。”</blockquote>
+                    <figcaption><strong data-i18n="home.q1.name">果汁薯条</strong><span data-i18n="home.q1.role">独立开发者 · 项目作者</span></figcaption>
+                </figure>
+                <figure class="home-quote">
+                    <div class="home-quote-stars" aria-hidden="true">★★★★★</div>
+                    <blockquote data-i18n="home.q2.text">“我们成功地把一个 Java 方块游戏引擎，做成了一个 Java 方块游戏。”</blockquote>
+                    <figcaption><strong data-i18n="home.q2.name">内部知情人士</strong><span data-i18n="home.q2.role">也是项目作者</span></figcaption>
+                </figure>
+                <figure class="home-quote">
+                    <div class="home-quote-stars" aria-hidden="true">★★★★★</div>
+                    <blockquote data-i18n="home.q3.text">“不建议使用。”</blockquote>
+                    <figcaption><strong data-i18n="home.q3.name">JBGE 官网</strong><span data-i18n="home.q3.role">难得说了句实话</span></figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section home-memes-section" id="memes">
+        <div class="container">
+            <div class="home-section-head center">
+                <span class="home-eyebrow" data-i18n="home.memes.eyebrow">04 — 官方梗图</span>
+                <h2 data-i18n="home.memes.title">官网梗图区（自制 + 捡来的，版权干净）</h2>
+                <p data-i18n="home.memes.desc">前三张是我们自己画的；后三张来自 Wikimedia Commons，都是 CC0 或公共领域作品，来源和许可都写在卡片上。没有搬运未授权图片，也没有版权方受伤。</p>
+            </div>
+            <div class="home-memes">
+                <figure class="home-meme">
+                    <div class="home-meme-art"><img src="assets/memes/roll-block.svg" alt="原创方块歌手梗图：惊喜已送达" loading="lazy" width="800" height="500"></div>
+                    <figcaption><strong data-i18n="home.meme1.title">惊喜已送达</strong><span data-i18n="home.meme1.desc">点击前请做好心理准备：它确实是个视频。</span></figcaption>
+                </figure>
+                <figure class="home-meme">
+                    <div class="home-meme-art"><img src="assets/memes/half-engine.svg" alt="原创半个引擎梗图" loading="lazy" width="800" height="500"></div>
+                    <figcaption><strong data-i18n="home.meme2.title">半个引擎，完整自信</strong><span data-i18n="home.meme2.desc">左半边是引擎，右半边在路线图里。</span></figcaption>
+                </figure>
+                <figure class="home-meme">
+                    <div class="home-meme-art"><img src="assets/memes/no-sales.svg" alt="原创零位销售在线梗图" loading="lazy" width="800" height="500"></div>
+                    <figcaption><strong data-i18n="home.meme3.title">0 位销售在线</strong><span data-i18n="home.meme3.desc">所以别问客服电话了，问就是作者本人在写文档。</span></figcaption>
+                </figure>
+                <figure class="home-meme home-meme-external">
+                    <div class="home-meme-art contain"><img src="assets/memes/this-is-fine.webp" alt="Public domain meme: a dog sitting at a table in a burning room" loading="lazy" width="900" height="900"></div>
+                    <figcaption><strong data-i18n="home.meme4.title">一切正常</strong><span data-i18n="home.meme4.desc">网站现状：一切正常。作者正在写文档，也正在 vibe coding。</span><small class="home-meme-source" data-i18n="home.meme4.source">来源：Wikimedia Commons · 公共领域（AI 生成）</small></figcaption>
+                </figure>
+                <figure class="home-meme home-meme-external">
+                    <div class="home-meme-art contain"><img src="assets/memes/open-access-meme.gif" alt="CC0 meme: Open access memes for copyright compliant libraries" loading="lazy" width="510" height="669"></div>
+                    <figcaption><strong data-i18n="home.meme5.title">开放获取，大概吧</strong><span data-i18n="home.meme5.desc">作者对“免费授权”的理解：只要能打开，应该就没问题。</span><small class="home-meme-source" data-i18n="home.meme5.source">来源：Wikimedia Commons · CC0 · Georg Reimer / Thomas Shafee</small></figcaption>
+                </figure>
+                <figure class="home-meme home-meme-external">
+                    <div class="home-meme-art contain"><img src="assets/memes/american-chopper-meme.webp" alt="CC0 meme: American Chopper argument meme recreation" loading="lazy" width="900" height="1017"></div>
+                    <figcaption><strong data-i18n="home.meme6.title">作者现在就要写文档</strong><span data-i18n="home.meme6.desc">左边：作者的计划。右边：作者实际在干的事。四格之后一般就变成 vibe coding 了。</span><small class="home-meme-source" data-i18n="home.meme6.source">来源：Wikimedia Commons · CC0 · Asanagi</small></figcaption>
+                </figure>
+            </div>
+            <p class="home-meme-note" data-i18n="home.memes.note">提示：页面侧边的“点击有惊喜”按钮可以拖到任何你觉得顺眼的位置。</p>
+        </div>
+    </section>
+
+    <section class="home-section home-roadmap-section">
+        <div class="container">
+            <div class="home-section-head">
+                <span class="home-eyebrow" data-i18n="home.road.eyebrow">05 — 未来路线图</span>
+                <h2 data-i18n="home.road.title">清晰、宏大，且基本靠自觉的规划</h2>
+                <p data-i18n="home.road.desc">我们只承诺两件事：可能会做，也可能不会。</p>
+            </div>
+            <div class="home-road">
+                <article class="home-road-item is-now">
+                    <span class="home-road-version">0.0.5</span>
+                    <span class="home-road-when" data-i18n="home.road1.when">现在 · 已发布</span>
+                    <h3 data-i18n="home.road1.title">先把东西做出来</h3>
+                    <p data-i18n="home.road1.body">模组系统、方块模型、语言与文档已经就位；客户端演示场景仍在测试，离完整游戏还有一段距离。</p>
+                </article>
+                <article class="home-road-item">
+                    <span class="home-road-version">NEXT</span>
+                    <span class="home-road-when" data-i18n="home.road2.when">下一步 · 看心情</span>
+                    <h3 data-i18n="home.road2.title">更多方块、更多 API、更多文档</h3>
+                    <p data-i18n="home.road2.body">继续把引擎做完整，顺手修掉一些东西，再加入更多东西。</p>
+                </article>
+                <article class="home-road-item">
+                    <span class="home-road-version">1.0.0</span>
+                    <span class="home-road-when" data-i18n="home.road3.when">终极目标 · 有生之年</span>
+                    <h3 data-i18n="home.road3.title">一个真正能玩的方块游戏</h3>
+                    <p data-i18n="home.road3.body">名字里有“游戏引擎”，但最终还是要先成为一个好玩的游戏。</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-cta-wrap">
+        <div class="container">
+            <div class="home-cta">
+                <span class="home-eyebrow" data-i18n="home.cta.eyebrow">随时可以开始</span>
+                <h2 data-i18n="home.cta.title">准备好开启数字化转型了吗？</h2>
+                <p data-i18n="home.cta.body">先从读文档开始。如果你是真的要做正经项目，我们依然建议你去看成熟项目；如果你只是好奇，欢迎随便逛逛。</p>
+                <div class="home-cta-actions">
+                    <a class="home-btn home-btn-primary" href="docs.html"><span data-i18n="home.cta.docs">进入文档中心</span><span class="home-btn-arrow" aria-hidden="true">→</span></a>
+                    <a class="home-btn home-btn-ghost" href="https://github.com/juicefries/jbge" target="_blank" rel="noopener"><span data-i18n="home.cta.github">查看源代码</span></a>
                 </div>
-                <a class="btn btn-primary" href="docs.html" data-i18n="cta.btn">翻文档</a>
+                <small data-i18n="home.cta.note">无需预约 · 无需销售联系 · 因为根本没有销售</small>
             </div>
         </div>
     </section>
@@ -143,5 +322,7 @@
         <span class="ai-note" data-i18n="footer.ai">本站界面文字由 AI 生成</span>
     </div>
 </footer>
+<script src="assets/home-motion.js?v=2027010201"></script>
+<script src="assets/floating-link.js?v=2027010203"></script>
 </body>
 </html>

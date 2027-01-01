@@ -1,9 +1,10 @@
 /* JBGE website — documentation reader.
  * A small, dependency-free Markdown renderer plus the docs page controller.
  * Current docs and their index live in the main repository (juicefries/jbge/docs):
- * docs/index.json is the source of truth for released versions that ship an index.
- * Older releases have no index in their tags, so their catalogue stays frozen in
- * assets/docs-legacy.json; 0.0.1 is read from this branch's own docs/ directory. */
+ * docs/index.json describes the current release, while older releases that ship
+ * an index are discovered automatically from the repository's version tags.
+ * Releases older than that have no index in their tags, so their catalogue stays
+ * frozen in assets/docs-legacy.json; 0.0.1 is read from this branch's docs/. */
 (function () {
     'use strict';
 
@@ -13,6 +14,9 @@
         'https://cdn.jsdelivr.net/gh/' + MAIN_REPO + '@' + MAIN_REF + '/docs/index.json',
         'https://raw.githubusercontent.com/' + MAIN_REPO + '/' + MAIN_REF + '/docs/index.json'
     ];
+    var TAGS_API_URL = 'https://api.github.com/repos/' + MAIN_REPO + '/tags?per_page=100';
+    var TAG_CACHE_KEY = 'jbge-docs-tags-v1';
+    var TAG_CACHE_TTL_MS = 5 * 60 * 1000;
     var LEGACY_INDEX_URL = 'assets/docs-legacy.json';
     var LEGACY_SOURCES = {
         '0.0.4': {
@@ -533,6 +537,59 @@
         return out;
     }
 
+    function normalizeTagVersion(tagName) {
+        var name = String(tagName || '').trim();
+        if (!/^[vV]?\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.-]+)?$/.test(name)) return null;
+        return name.replace(/^[vV](?=\d)/, '');
+    }
+
+    function buildTagMap(tags) {
+        var map = {};
+        (Array.isArray(tags) ? tags : []).forEach(function (entry) {
+            var tag = entry && entry.name ? String(entry.name) : '';
+            var version = normalizeTagVersion(tag);
+            if (version && !map[version]) map[version] = tag;
+        });
+        return map;
+    }
+
+    function tagBaseUrls(tag) {
+        var encoded = encodeURIComponent(tag);
+        return {
+            source: 'https://cdn.jsdelivr.net/gh/' + MAIN_REPO + '@' + encoded + '/docs',
+            fallback: 'https://raw.githubusercontent.com/' + MAIN_REPO + '/' + encoded + '/docs'
+        };
+    }
+
+    function tagIndexUrls(tag) {
+        var bases = tagBaseUrls(tag);
+        return [bases.source + '/index.json', bases.fallback + '/index.json'];
+    }
+
+    function bindVersionToTag(version, tag) {
+        if (!version || version.source || !tag) return version;
+        var bases = tagBaseUrls(tag);
+        version.source = bases.source;
+        version.fallback = bases.fallback;
+        return version;
+    }
+
+    function compareVersionIds(a, b) {
+        var left = String(a || '').replace(/^[vV](?=\d)/, '').split(/[.+-]/);
+        var right = String(b || '').replace(/^[vV](?=\d)/, '').split(/[.+-]/);
+        var len = Math.max(left.length, right.length);
+        for (var i = 0; i < len; i += 1) {
+            var ln = parseInt(left[i], 10);
+            var rn = parseInt(right[i], 10);
+            if (!isNaN(ln) && !isNaN(rn)) {
+                if (ln !== rn) return ln - rn;
+            } else if (String(left[i] || '') !== String(right[i] || '')) {
+                return String(left[i] || '').localeCompare(String(right[i] || ''));
+            }
+        }
+        return 0;
+    }
+
     function normalizeLegacyVersion(version) {
         var copy = copyObject(version);
         var known = LEGACY_SOURCES[String(copy.id || '')];
@@ -544,13 +601,17 @@
     }
 
     /*
-     * The main repo only ships an index for versions from 0.0.5 onward. Older
-     * tags have no index, so their frozen catalogue is merged after the main
-     * one. A version id present in both is owned by the main index.
+     * Merge order: the main index first, then indexes discovered from version
+     * tags, then the frozen legacy catalogue. A version id present more than
+     * once keeps its first occurrence. Versions without an explicit source are
+     * bound to their own version tag, so releasing a newer version never makes
+     * an old catalogue point at the newer docs directory.
      */
-    function mergeIndexes(mainIndex, legacyIndex) {
+    function mergeIndexes(mainIndex, legacyIndex, tagIndexes, tagsByVersion) {
         var main = mainIndex && typeof mainIndex === 'object' ? mainIndex : null;
         var legacy = legacyIndex && typeof legacyIndex === 'object' ? legacyIndex : null;
+        var tags = tagsByVersion || {};
+        var discovered = Array.isArray(tagIndexes) ? tagIndexes : [];
         var defaultSource = 'https://cdn.jsdelivr.net/gh/' + MAIN_REPO + '@' + MAIN_REF + '/docs';
         var defaultFallback = 'https://raw.githubusercontent.com/' + MAIN_REPO + '/' + MAIN_REF + '/docs';
         var previewBase = getMainBaseOverride();
@@ -570,11 +631,24 @@
         }
 
         if (main && Array.isArray(main.versions)) {
-            main.versions.forEach(function (version) { push(copyObject(version)); });
+            main.versions.forEach(function (version) {
+                var copy = copyObject(version);
+                if (!copy.source && copy.id) bindVersionToTag(copy, tags[String(copy.id)]);
+                push(copy);
+            });
         }
+        discovered.forEach(function (entry) {
+            if (!entry || !entry.index || !Array.isArray(entry.index.versions)) return;
+            entry.index.versions.forEach(function (version) {
+                var copy = copyObject(version);
+                if (!copy.source) bindVersionToTag(copy, tags[String(copy.id)] || entry.tag);
+                push(copy);
+            });
+        });
         if (legacy && Array.isArray(legacy.versions)) {
             legacy.versions.forEach(function (version) { push(normalizeLegacyVersion(version)); });
         }
+        versions.sort(function (a, b) { return compareVersionIds(b.id, a.id); });
 
         var topSource = previewBase ? previewBase + '/docs' : ((main && main.source) || defaultSource);
         var topFallback = previewBase ? previewBase + '/docs' : ((main && main.fallback) || defaultFallback);
@@ -586,6 +660,26 @@
             fallback: topFallback,
             versions: versions
         };
+    }
+
+    function loadRepoTags() {
+        try {
+            var cached = JSON.parse(window.sessionStorage.getItem(TAG_CACHE_KEY) || 'null');
+            if (cached && Array.isArray(cached.tags) && cached.at && Date.now() - cached.at < TAG_CACHE_TTL_MS) {
+                return Promise.resolve(cached.tags);
+            }
+        } catch (e) { /* ignore storage errors */ }
+        return fetchText(TAGS_API_URL).then(function (text) {
+            var list = JSON.parse(text);
+            if (!Array.isArray(list)) throw new Error('bad tags response');
+            try {
+                window.sessionStorage.setItem(TAG_CACHE_KEY, JSON.stringify({ at: Date.now(), tags: list }));
+            } catch (e) { /* ignore storage errors */ }
+            return list;
+        }).catch(function (err) {
+            if (window.console && console.warn) console.warn('JBGE docs: repository tags unavailable.', err);
+            return [];
+        });
     }
 
     function loadDocsIndex() {
@@ -608,10 +702,34 @@
             if (window.console && console.warn) console.warn('JBGE docs: legacy index unavailable.', err);
             return null;
         });
-        return Promise.all([mainTask, legacyTask]).then(function (results) {
-            var index = mergeIndexes(results[0], results[1]);
-            if (!index.versions.length) throw new Error('no documentation index available');
-            return index;
+        var tagsTask = loadRepoTags();
+        return Promise.all([mainTask, legacyTask, tagsTask]).then(function (results) {
+            var mainIndex = results[0];
+            var legacyIndex = results[1];
+            var tagsByVersion = buildTagMap(results[2]);
+            var base = mergeIndexes(mainIndex, legacyIndex, [], tagsByVersion);
+            var have = {};
+            base.versions.forEach(function (version) { have[version.id] = true; });
+            var candidates = Object.keys(tagsByVersion).filter(function (id) {
+                return !have[id] && !LEGACY_SOURCES[id];
+            }).map(function (id) { return tagsByVersion[id]; });
+            if (!candidates.length) {
+                if (!base.versions.length) throw new Error('no documentation index available');
+                return base;
+            }
+            var checks = candidates.slice(0, 30).map(function (tag) {
+                return fetchFirstText(tagIndexUrls(tag)).then(function (text) {
+                    var index = JSON.parse(text);
+                    if (!index || !Array.isArray(index.versions)) return null;
+                    return { tag: tag, index: index };
+                }).catch(function () { return null; });
+            });
+            return Promise.all(checks).then(function (tagIndexes) {
+                var found = tagIndexes.filter(function (item) { return !!item; });
+                var index = mergeIndexes(mainIndex, legacyIndex, found, tagsByVersion);
+                if (!index.versions.length) throw new Error('no documentation index available');
+                return index;
+            });
         });
     }
 

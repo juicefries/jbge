@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-labelledby="title desc">
+  <title id="title">Half an engine</title>
+  <desc id="desc">An original illustration of a machine block that is only half present, with the other half reduced to a dashed outline.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#091426"/>
+      <stop offset="0.55" stop-color="#0c1b33"/>
+      <stop offset="1" stop-color="#080d18"/>
+    </linearGradient>
+    <linearGradient id="solid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#2dd4bf"/>
+    </linearGradient>
+    <linearGradient id="gear" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#bae6fd"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="162" cy="88" r="150" fill="#7c5cff" opacity="0.14"/>
+  <circle cx="660" cy="430" r="180" fill="#22d3ee" opacity="0.11"/>
+  <circle cx="400" cy="260" r="240" fill="url(#glow)"/>
+  <g opacity="0.18" stroke="#ffffff" stroke-width="1">
+    <path d="M80 80L720 420M160 50L750 390M20 150L600 480"/>
+    <path d="M720 80L80 420M640 50L50 390M780 150L200 480"/>
+  </g>
+  <rect x="20" y="20" width="760" height="460" rx="30" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+
+  <g>
+    <rect x="184" y="128" width="432" height="250" rx="44" fill="none" stroke="#67e8f9" stroke-width="6" stroke-dasharray="16 18" opacity="0.55"/>
+    <path d="M400 128H184V378H400Z" fill="url(#solid)"/>
+    <rect x="184" y="128" width="216" height="250" rx="30" fill="none" stroke="#ffffff" stroke-opacity="0.20" stroke-width="3"/>
+    <path d="M400 128V378" stroke="#07111f" stroke-width="10"/>
+    <path d="M400 128V378" stroke="#fde68a" stroke-width="4" stroke-dasharray="10 12"/>
+    <g transform="translate(302 252)">
+      <circle r="62" fill="#07111f" opacity="0.36"/>
+      <g fill="url(#gear)">
+        <rect x="-10" y="-70" width="20" height="30" rx="6"/>
+        <rect x="-10" y="40" width="20" height="30" rx="6"/>
+        <rect x="-70" y="-10" width="30" height="20" rx="6"/>
+        <rect x="40" y="-10" width="30" height="20" rx="6"/>
+        <rect x="-10" y="-70" width="20" height="30" rx="6" transform="rotate(45)"/>
+        <rect x="-10" y="40" width="20" height="30" rx="6" transform="rotate(45)"/>
+        <rect x="-70" y="-10" width="30" height="20" rx="6" transform="rotate(45)"/>
+        <rect x="40" y="-10" width="30" height="20" rx="6" transform="rotate(45)"/>
+        <circle r="47"/>
+      </g>
+      <circle r="18" fill="#1b2440"/>
+    </g>
+    <text x="604" y="286" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="108" font-weight="800" fill="#67e8f9" opacity="0.8">?</text>
+    <path d="M548 314q28 26 56 0" fill="none" stroke="#67e8f9" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <text x="400" y="92" text-anchor="middle" font-family="system-ui, 'Segoe UI', sans-serif" font-size="64" font-weight="900" fill="#f8fafc" letter-spacing="-2">50%</text>
+  <g fill="#fde68a">
+    <path d="M112 176l7 15 15 7-15 7-7 15-7-15-15-7 15-7z"/>
+    <circle cx="686" cy="122" r="6" opacity="0.8"/>
+    <circle cx="118" cy="364" r="4" fill="#67e8f9" opacity="0.9"/>
+  </g>
+  <text x="400" y="446" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="17" font-weight="700" fill="#93a3ba" letter-spacing="5">HALF AN ENGINE</text>
+</svg>
